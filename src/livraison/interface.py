@@ -62,7 +62,7 @@ STYLE = """
 .yo-chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#D9D0BC;border-top:3px solid #171717;margin-bottom:22px}
 .yo-chiffres>div{background:#F8F4EA;padding:14px 16px}
 .yo-lab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#4E4D46;display:block}
-.yo-val{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:#171717}
+.yo-val{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:#171717;white-space:nowrap;display:block}
 .yo-barre{color:#6E6A5E;text-decoration:line-through;text-decoration-thickness:2px}
 .yo-large{grid-column:span 2;display:flex;align-items:center;gap:16px}
 .yo-gain{font-family:'Archivo',sans-serif;font-stretch:112%;font-weight:800;font-size:34px;white-space:nowrap;color:#171717}
@@ -70,6 +70,7 @@ STYLE = """
 .yo-message{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;background:#fff;border:1px solid #D9D0BC;padding:12px 14px;max-height:260px;overflow:auto;color:#171717}
 .yo-bouton{display:inline-block;padding:10px 16px;background:#171717;color:#F1EBDD !important;font-weight:600;font-size:14px;text-decoration:none !important;margin-top:10px}
 .yo-bouton:hover{background:#A33F2B}
+@media (max-width:1000px){.yo-val{font-size:21px}.yo-h2{font-size:13px}.yo-gain{font-size:28px}.yo-point{grid-template-columns:24px minmax(0,1fr)}.yo-tag{display:none}}
 @media (max-width:640px){.yo-ligne{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'nom retour' 'piste piste';gap:6px 10px}.yo-ligne>:first-child{grid-area:nom}.yo-ligne>:last-child{grid-area:retour}.yo-piste,.yo-heures{grid-area:piste}.yo-retour b{display:inline;margin-left:4px}.yo-point{grid-template-columns:24px minmax(0,1fr)}.yo-tag{display:none}}
 </style>
 """
@@ -244,7 +245,7 @@ def html_chiffres(travail: float, ref_travail: float, charges: list[float], km: 
             f'<span class="yo-val yo-barre">{duree(ref_travail)}</span></div>'
             f'<div class="yo-large"><span class="yo-gain">{gros}</span><p>{phrase}</p></div>'
             f'<div style="grid-column:span 2"><span class="yo-lab">EN TOURNÉE, PAR LIVREUR</span>'
-            f'<span class="yo-val" style="font-size:19px">{par_livreur}</span></div>'
+            f'<span class="yo-val" style="font-size:19px;white-space:normal">{par_livreur}</span></div>'
             f'<div><span class="yo-lab">TOURNÉES</span><span class="yo-val">{nb_tournees}</span></div>'
             f'<div><span class="yo-lab">DISTANCE</span><span class="yo-val">{km:.0f} km</span></div>'
             f'</div>')

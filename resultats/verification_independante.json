@@ -1,0 +1,126 @@
+{
+ "reseau": {
+  "noeuds": 153000,
+  "arcs": 359703,
+  "distance_route_sous_vol_oiseau": 1560,
+  "detour_median": 0.0,
+  "detour_p95": 0.0,
+  "violations_inegalite_triangulaire": 0,
+  "paires_inaccessibles": 0
+ },
+ "cvrp_120_pointe": {
+  "detail": [
+   {
+    "graine": 0,
+    "zones": 1212.7966311,
+    "zones_2opt": 1195.1632100228574,
+    "rr": 1025.5421348142854,
+    "liv_zones": 5,
+    "liv_rr": 4,
+    "calcul_s": 15.0
+   },
+   {
+    "graine": 1,
+    "zones": 1233.113114497142,
+    "zones_2opt": 1193.570077094285,
+    "rr": 1022.9388346714286,
+    "liv_zones": 5,
+    "liv_rr": 4,
+    "calcul_s": 15.0
+   },
+   {
+    "graine": 2,
+    "zones": 1196.978225882858,
+    "zones_2opt": 1172.590230134286,
+    "rr": 1010.0336199028576,
+    "liv_zones": 5,
+    "liv_rr": 4,
+    "calcul_s": 15.0
+   }
+  ],
+  "gain_vs_zones": 16.03,
+  "gain_vs_zones_2opt": 14.12
+ },
+ "creneaux_120_70": {
+  "detail": [
+   {
+    "graine": 0,
+    "calcul_s": 20.2,
+    "zones_faisable": true,
+    "zones_travail": 5252,
+    "zones_attente": 2829,
+    "zones_livreurs": 17,
+    "dispatcher_faisable": true,
+    "dispatcher_travail": 2021,
+    "dispatcher_attente": 0,
+    "dispatcher_livreurs": 7,
+    "rr_faisable": true,
+    "rr_travail": 1604,
+    "rr_attente": 0,
+    "rr_livreurs": 5
+   },
+   {
+    "graine": 1,
+    "calcul_s": 20.1,
+    "zones_faisable": true,
+    "zones_travail": 4229,
+    "zones_attente": 1758,
+    "zones_livreurs": 14,
+    "dispatcher_faisable": true,
+    "dispatcher_travail": 2012,
+    "dispatcher_attente": 0,
+    "dispatcher_livreurs": 7,
+    "rr_faisable": true,
+    "rr_travail": 1595,
+    "rr_attente": 0,
+    "rr_livreurs": 6
+   },
+   {
+    "graine": 2,
+    "calcul_s": 20.1,
+    "zones_faisable": true,
+    "zones_travail": 4160,
+    "zones_attente": 1971,
+    "zones_livreurs": 14,
+    "dispatcher_faisable": true,
+    "dispatcher_travail": 1982,
+    "dispatcher_attente": 0,
+    "dispatcher_livreurs": 8,
+    "rr_faisable": true,
+    "rr_travail": 1537,
+    "rr_attente": 0,
+    "rr_livreurs": 4
+   }
+  ],
+  "gain_vs_zones": 64.93,
+  "gain_vs_dispatcher": 21.27
+ },
+ "X-n101-k25": {
+  "rr_gaps": [
+   1.65,
+   0.27,
+   0.23
+  ],
+  "rr_moy": 0.72,
+  "ortools": 5.68,
+  "ortools_ok": true
+ },
+ "RC208": {
+  "rr": [
+   [
+    0.45,
+    true,
+    5
+   ],
+   [
+    0.45,
+    true,
+    5
+   ]
+  ],
+  "ortools": [
+   3.94,
+   true
+  ]
+ }
+}

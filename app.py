@@ -13,7 +13,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
 RACINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(RACINE / "src"))
@@ -22,7 +21,7 @@ from livraison.carte import carte_folium  # noqa: E402
 from livraison.dakar import DonneesDakar, construire_instance, generer_journee  # noqa: E402
 from livraison.fichier_livraisons import lire_livraisons, modele_excel, tableau_tournees  # noqa: E402
 from livraison.instance import cout_solution, nettoyer, verifier  # noqa: E402
-from livraison.planning import programme_journee, temps_travail  # noqa: E402
+from livraison.planning import affecter_livreurs, programme_journee, temps_travail  # noqa: E402
 from livraison.solveurs.constructifs import clarke_wright, planification_manuelle  # noqa: E402
 from livraison.solveurs.recherche_locale import ruine_reconstruction  # noqa: E402
 
@@ -158,7 +157,7 @@ apercu = pd.DataFrame([{
 } for l in livraisons])
 section1.write(f"**{len(livraisons)} livraisons**, {int(apercu['Colis'].sum())} colis, "
                f"{int((apercu['Créneau'] != 'journée').sum())} avec un créneau.")
-section1.dataframe(apercu, use_container_width=True, hide_index=True, height=220)
+section1.dataframe(apercu, width="stretch", hide_index=True, height=220)
 
 hors_journee = [l for l in livraisons if l["creneau_h"] and (l["creneau_h"][1] <= debut_h or l["creneau_h"][0] >= fin_h)]
 if hors_journee:
@@ -239,12 +238,32 @@ st.caption("« À la main » : une planification soignée simulée, par secteurs
            + ("et par créneau horaire" if inst.a_des_creneaux else "avec le meilleur ordre de passage dans chaque secteur")
            + ". C'est une estimation : le vrai gain dépend de la façon dont vous planifiez aujourd'hui.")
 
+# Équité : qui porte la journée ?
+if len(programme) > 1:
+    st.markdown("**La journée de chaque livreur**")
+    charges = [sum(t["retour"] - t["depart"] for t in liv) for liv in programme]
+    st.dataframe(pd.DataFrame([{
+        "Livreur": f"Livreur {k}", "Tournées": len(liv),
+        "Livraisons": sum(len(t["arrets"]) for t in liv),
+        "En tournée": duree_txt(charges[k - 1]),
+        "De … à": f"{hhmm(liv[0]['depart'], res['debut_h'])} → {hhmm(liv[-1]['retour'], res['debut_h'])}",
+    } for k, liv in enumerate(programme, 1)]), width="stretch", hide_index=True)
+    simple = affecter_livreurs(inst, solution, res["journee_min"], res["service"], 10.0, equilibrer=False)
+    max_simple = max(l.travail for l in simple)
+    if max(charges) < max_simple - 1:
+        st.caption(f"Tournées réparties pour équilibrer les journées : la plus chargée fait "
+                   f"{duree_txt(max(charges))}, contre {duree_txt(max_simple)} en donnant chaque tournée "
+                   "au premier livreur libre. Même nombre de livreurs, même travail total.")
+    else:
+        st.caption("Tournées réparties pour équilibrer les journées : ici, la répartition la plus simple "
+                   "était déjà la plus équitable possible avec ces tournées.")
+
 etiquettes = []
 for k, liv in enumerate(programme, 1):
     for r, _ in enumerate(liv, 1):
         etiquettes.append(f"Livreur {k}" + (f" · tournée {r}" if len(liv) > 1 else ""))
 ordre = [[c for c, _ in t["arrets"]] for liv in programme for t in liv]
-components.html(carte_folium(D.reseau, inst, ordre, etiquettes=etiquettes).get_root().render(), height=560)
+st.iframe(carte_folium(D.reseau, inst, ordre, etiquettes=etiquettes).get_root().render(), height=560)
 
 # Feuilles de route
 lignes_excel, textes = [], []
@@ -277,7 +296,7 @@ for k, liv in enumerate(programme, 1):
                              + (f" · {l['adresse']}" if l["adresse"] else ""))
             tab = pd.DataFrame(tab)
             vides = [col for col in ("Téléphone", "Créneau", "Adresse") if (tab[col] == "").all()]
-            st.dataframe(tab.drop(columns=vides), use_container_width=True, hide_index=True)
+            st.dataframe(tab.drop(columns=vides), width="stretch", hide_index=True)
             points = [(inst.coords[0, 1], inst.coords[0, 0])] + \
                      [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets] + \
                      [(inst.coords[0, 1], inst.coords[0, 0])]
@@ -289,6 +308,6 @@ for k, liv in enumerate(programme, 1):
 
 d1, d2 = st.columns(2)
 d1.download_button("⬇️ Tournées (Excel)", tableau_tournees(lignes_excel), "tournees.xlsx",
-                   use_container_width=True)
+                   width="stretch")
 d2.download_button("⬇️ Messages WhatsApp (texte)", "\n\n".join(textes).encode("utf-8"), "feuilles_de_route.txt",
-                   use_container_width=True)
+                   width="stretch")

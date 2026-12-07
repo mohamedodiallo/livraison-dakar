@@ -117,6 +117,38 @@ section 7).
 Les feuilles de route indiquent l'heure de passage prévue chez chaque client
 (`resultats/creneaux/feuilles_*.txt`).
 
+## Équité entre livreurs
+
+Une fois les tournées calculées, il faut dire quel livreur fait quelle tournée. La
+règle simple, « chaque tournée au premier livreur libre », utilise le moins de
+livreurs possible mais charge toujours le premier. Sur la journée de démonstration
+(60 livraisons, 3 livreurs), un livreur passait 6 h 25 en tournée et un autre 1 h 20.
+
+La répartition est maintenant un petit programme linéaire en nombres entiers
+(`src/livraison/equite.py`, résolu exactement par HiGHS) : avec le même nombre de
+livreurs et les mêmes tournées, minimiser la journée la plus chargée, sans jamais
+donner à un livreur deux tournées qui se chevauchent (rechargement compris), puis,
+à charge égale, raccourcir les amplitudes. Le temps de travail total ne change pas.
+Sur la journée de démonstration : **3 h 35, 3 h 56 et 4 h 10** au lieu de 6 h 25,
+3 h 56 et 1 h 20.
+
+Sur 24 journées variées (40 à 90 livraisons, 30 ou 60 % de créneaux,
+`scripts/experience_equite.py`) :
+
+| | Règle simple | **Répartition équilibrée** |
+|---|---:|---:|
+| Écart moyen entre le livreur le plus et le moins chargé | 121 min | **52 min** |
+| Journée la plus chargée | référence | **plus courte dans 17 cas sur 24** (−14 % en moyenne, jusqu'à −37 %), jamais plus longue |
+| Temps de travail total, nombre de livreurs | référence | identiques |
+| Temps de calcul | – | 0,15 s au plus |
+
+Limites : quand les créneaux imposent des tournées à heure fixe, un écart peut
+rester (jusqu'à 2 h dans un cas) parce qu'aucun partage de ces tournées ne fait
+mieux. Le réduire demanderait de calculer les tournées et leur répartition
+ensemble. Dans 8 cas sur 24, l'amplitude la plus longue (premier départ, dernier
+retour) s'allonge un peu, de 3 min en moyenne. Le modèle est vérifié contre une
+énumération exhaustive de toutes les répartitions (`tests/test_equite.py`).
+
 ## Validation sur les instances de référence (CVRPLIB)
 
 Sur des instances dont l'optimum est publié, avec 10 s de calcul, écart à l'optimum :
@@ -160,6 +192,7 @@ src/livraison/
   reseau.py            réseau OpenStreetMap, vitesses, trafic, Dijkstra, matrices
   dakar.py             quartiers et adresses de Dakar, génération de journées
   planning.py          répartition des tournées entre livreurs, horaires, attentes
+  equite.py            répartition équitable des tournées (programme linéaire en nombres entiers)
   carte.py             cartes interactives, figures, feuilles de route
   fichier_livraisons.py  lecture du fichier Excel/CSV, modèle, export des tournées
 app.py                 interface web (Streamlit)
@@ -184,12 +217,13 @@ tests/                 tests de justesse (dont comparaison à la force brute)
 
 ```bash
 pip install -e ".[dev]"
-pytest                                       # 24 tests, environ 25 s
+pytest                                       # 92 tests, environ 1 min
 python scripts/benchmark_cvrplib.py          # environ 4 min
 python scripts/experience_dakar.py           # environ 10 min
 python scripts/analyses_dakar.py             # environ 6 min
 python scripts/experience_creneaux.py        # environ 10 min
 python scripts/benchmark_solomon.py          # environ 6 min
+python scripts/experience_equite.py          # environ 4 min
 ```
 
 L'interface n'a besoin que de `data/reseau_dakar.npz`. Pour le reconstruire depuis
@@ -209,6 +243,8 @@ Données cartographiques © contributeurs OpenStreetMap, sous licence ODbL.
 - [x] Heures de pointe (par type de route), répartition des tournées entre livreurs
 - [ ] Calibrer les vitesses avec de vraies traces GPS
 - [x] Créneaux horaires des clients, objectif « temps de travail », horaires par livreur
+- [x] Équité : répartition des tournées qui équilibre les journées des livreurs
+- [ ] Calculer tournées et répartition ensemble (équité intégrée au routage)
 - [ ] Temps de trajet qui dépendent de l'heure de départ
 - [ ] Flotte mixte motos et voitures
 - [x] Interface : fichier de livraisons en entrée, feuilles de route et carte en sortie

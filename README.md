@@ -16,9 +16,11 @@ contre des optimums publiés.
    depuis la page, et le bouton « journée d'exemple » permet d'essayer sans fichier.
 4. Régler le dépôt, le véhicule et les horaires, puis cliquer sur **Calculer les tournées**.
 5. Récupérer :
-   - la carte des tournées ;
-   - la feuille de route de chaque livreur (heures de passage, liens Google Maps) ;
-   - l'export Excel et le texte prêt à envoyer sur WhatsApp.
+   - les points à régler avant le départ (position douteuse, créneau serré, retour tardif…) ;
+   - la journée de chaque livreur et la carte des tournées, une couleur par livreur ;
+   - la feuille de route de chaque livreur (heures de passage, liens Google Maps), avec
+     un bouton qui ouvre WhatsApp, message déjà rédigé ;
+   - l'export Excel et l'ensemble des messages en texte.
 
 Dans le fichier, chaque livraison a besoin d'une **position**. Ce peut être un lien
 Google Maps complet, des coordonnées « 14.69, -17.45 », ou deux colonnes Latitude et
@@ -193,6 +195,7 @@ src/livraison/
   dakar.py             quartiers et adresses de Dakar, génération de journées
   planning.py          répartition des tournées entre livreurs, horaires, attentes
   equite.py            répartition équitable des tournées (programme linéaire en nombres entiers)
+  interface.py         écran « Aujourd'hui » : points à régler, journée de chaque livreur, chiffres
   carte.py             cartes interactives, figures, feuilles de route
   fichier_livraisons.py  lecture du fichier Excel/CSV, modèle, export des tournées
 app.py                 interface web (Streamlit)
@@ -217,7 +220,7 @@ tests/                 tests de justesse (dont comparaison à la force brute)
 
 ```bash
 pip install -e ".[dev]"
-pytest                                       # 92 tests, environ 1 min
+pytest                                       # 96 tests, environ 1 min
 python scripts/benchmark_cvrplib.py          # environ 4 min
 python scripts/experience_dakar.py           # environ 10 min
 python scripts/analyses_dakar.py             # environ 6 min

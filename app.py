@@ -20,22 +20,34 @@ sys.path.insert(0, str(RACINE / "src"))
 from livraison.carte import carte_folium  # noqa: E402
 from livraison.dakar import DonneesDakar, construire_instance, generer_journee  # noqa: E402
 from livraison.fichier_livraisons import lire_livraisons, modele_excel, tableau_tournees  # noqa: E402
-from livraison.instance import cout_solution, nettoyer, verifier  # noqa: E402
+from livraison.instance import nettoyer, verifier  # noqa: E402
+from livraison.interface import (COULEURS_LIVREURS, STYLE, a_regler, charges_livreurs, html_chiffres,  # noqa: E402
+                                 html_entete, html_frise, html_points, html_titre, lien_whatsapp, numero_whatsapp,
+                                 resume_livreur)
 from livraison.planning import affecter_livreurs, programme_journee, temps_travail  # noqa: E402
 from livraison.solveurs.constructifs import clarke_wright, planification_manuelle  # noqa: E402
 from livraison.solveurs.recherche_locale import ruine_reconstruction  # noqa: E402
 
 RESEAU = RACINE / "data" / "reseau_dakar.npz"
 
-st.set_page_config(page_title="Tournées de livraison · Dakar", page_icon="🛵", layout="wide")
+st.set_page_config(page_title="Yoon · tournées de livraison à Dakar", page_icon="🛵", layout="wide")
 
-# Quelques retouches : textes du dépôt de fichier en français, boutons sur une ligne.
+# Retouches : textes du dépôt de fichier en français, boutons sur une ligne, action
+# principale en jaune (comme dans la maquette), styles de l'écran « Aujourd'hui ».
 st.markdown("""<style>
 [data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
 [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"] p {display: none;}
 [data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"]::after {content: "Choisir un fichier";}
 .stButton button p, .stDownloadButton button p {white-space: nowrap;}
-</style>""", unsafe_allow_html=True)
+[data-testid="stBaseButton-primary"] {background: #F3C943; color: #171717; border: none; box-shadow: 0 3px 0 #171717;
+  font-weight: 700;}
+[data-testid="stBaseButton-primary"]:hover {background: #E8B92C; color: #171717; border: none;}
+[data-testid="stBaseButton-primary"] p {font-weight: 700;}
+[data-testid="stBaseLinkButton-primary"] {background: #F3C943; color: #171717; border: none; box-shadow: 0 3px 0 #171717;}
+[data-testid="stBaseLinkButton-primary"]:hover {background: #E8B92C; color: #171717;}
+[data-testid="stBaseLinkButton-primary"] p {font-weight: 700; color: #171717;}
+.block-container {padding-top: 2.2rem;}
+</style>""" + STYLE, unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Chargement du réseau routier de Dakar…")
@@ -45,7 +57,7 @@ def donnees() -> DonneesDakar:
 
 def hhmm(minutes: float, debut_h: float) -> str:
     total = int(round(debut_h * 60 + minutes))
-    return f"{total // 60:02d}h{total % 60:02d}"   # 09h05 : se trie correctement dans Excel
+    return f"{total // 60:02d}:{total % 60:02d}"   # 09:05 : se lit et se trie bien, y compris dans Excel
 
 
 def duree_txt(minutes: float) -> str:
@@ -102,7 +114,7 @@ periode = "pointe" if pointe else "creuse"
 # ---------------------------------------------------------------------------
 # 1. Les livraisons
 # ---------------------------------------------------------------------------
-st.title("🛵 Tournées de livraison à Dakar")
+st.markdown(html_entete("Tournées de livraison à Dakar"), unsafe_allow_html=True)
 st.write("Déposez la liste des livraisons du jour : l'outil répartit les colis entre les livreurs, "
          "choisit l'ordre de passage sur le vrai réseau routier et prépare la feuille de route de chacun.")
 
@@ -113,13 +125,13 @@ with col_a.container(border=True):
     st.markdown("**Vos livraisons**")
     st.caption("Fichier Excel ou CSV, une ligne par livraison, avec un lien Google Maps ou un point GPS.")
     fichier = st.file_uploader("Fichier des livraisons", type=["xlsx", "xls", "csv"], label_visibility="collapsed")
-    st.download_button("📄 Télécharger le modèle Excel", modele_excel(), "modele_livraisons.xlsx")
+    st.download_button("Télécharger le modèle Excel", modele_excel(), "modele_livraisons.xlsx")
 with col_b.container(border=True):
     st.markdown("**Pas de fichier sous la main ?**")
     st.caption("Essayez avec une journée inventée : des adresses tirées au hasard dans Dakar, "
                "dont certaines avec un créneau horaire.")
     nb_exemple = st.slider("Nombre de livraisons", 10, 200, 60, 10)
-    essai = st.button("🎲 Essayer avec un exemple", type="primary")
+    essai = st.button("Essayer avec un exemple", type="primary")
 if essai:
     inst_ex = generer_journee(D, int(nb_exemple), depot, part_creneaux=0.3,
                               duree_journee_min=journee_min, graine=int(time.time()) % 10_000)
@@ -147,7 +159,7 @@ if lecture is not None and fichier is not None:
 
 livraisons = st.session_state.get("livraisons", [])
 if not livraisons:
-    st.info("👆 Déposez votre fichier, ou cliquez sur « Essayer avec un exemple ».")
+    st.caption("Déposez votre fichier, ou cliquez sur « Essayer avec un exemple ».")
     st.stop()
 
 apercu = pd.DataFrame([{
@@ -170,7 +182,7 @@ if hors_journee:
 # ---------------------------------------------------------------------------
 st.subheader("2. Calcul des tournées")
 st.write(f"**{len(livraisons)} livraisons** prêtes. Le calcul prend environ {duree_calcul + 5} secondes.")
-if st.button("🚀 Calculer les tournées", type="primary"):
+if st.button("Calculer les tournées", type="primary"):
     clients = [dict(nom=l["nom"], lon=l["lon"], lat=l["lat"], colis=min(l["colis"], capacite),
                     creneau=None if not l["creneau_h"] else
                     (max(0.0, (l["creneau_h"][0] - debut_h) * 60), min(journee_min, (l["creneau_h"][1] - debut_h) * 60)))
@@ -189,7 +201,7 @@ if st.button("🚀 Calculer les tournées", type="primary"):
         statut.update(label="Tournées calculées", state="complete", expanded=False)
     st.session_state["resultat"] = dict(inst=inst, solution=solution, reference=reference, ecarts=ecarts,
                                         trop_gros=trop_gros, debut_h=debut_h, service=float(service),
-                                        journee_min=journee_min)
+                                        journee_min=journee_min, nom_depot=nom_depot)
     st.rerun()  # réaffiche la page avec la liste repliée : le résultat remonte sous les yeux
 
 res = st.session_state.get("resultat")
@@ -198,116 +210,123 @@ if res is None:
 
 inst, solution = res["inst"], nettoyer(res["solution"])
 erreurs = verifier(inst, solution)
-if erreurs:
-    st.error("Solution incomplète : " + " ; ".join(erreurs[:3]) +
-             ". Essayez une journée plus longue, plus de colis par véhicule ou moins de créneaux serrés.")
+debut_r, journee_r = res["debut_h"], res["journee_min"]
 
-loin = [(inst.nom_noeud(i), int(res["ecarts"][i])) for i in inst.clients if res["ecarts"][i] > 300]
-if loin:
-    st.warning(f"{len(loin)} adresse(s) à plus de 300 m d'une route : vérifiez leur position. "
-               + ", ".join(f"{n} ({d} m)" for n, d in loin[:5]))
-if res["trop_gros"]:
-    st.warning("Commandes plus grosses que la capacité d'un véhicule, ramenées à la capacité : "
-               + ", ".join(res["trop_gros"][:5]))
-
-programme = programme_journee(inst, solution, res["service"], 10.0, res["journee_min"])
+programme = programme_journee(inst, solution, res["service"], 10.0, journee_r)
 travail = (temps_travail(inst, solution) if inst.a_des_creneaux
            else sum(t["retour"] - t["depart"] for liv in programme for t in liv))
 dist = D.reseau.matrice(np.array(inst.meta["noeuds_reseau"]), "distance")
 km = sum(dist[a, b] for t in solution for a, b in zip([0, *t], [*t, 0]))
-
 ref = nettoyer(res["reference"])
 ref_travail = (temps_travail(inst, ref) if inst.a_des_creneaux
                else sum(t["retour"] - t["depart"] for liv in programme_journee(inst, ref, res["service"], 10.0,
-                                                                                res["journee_min"]) for t in liv))
+                                                                                journee_r) for t in liv))
+
+# Noms et numéros des livreurs : saisis plus bas, dans les feuilles de route,
+# et gardés d'un calcul à l'autre.
+noms = [st.session_state.get(f"nom_liv_{k}", "").strip() or f"Livreur {k + 1}" for k in range(len(programme))]
+tels = [st.session_state.get(f"tel_liv_{k}", "").strip() for k in range(len(programme))]
+couleurs = [COULEURS_LIVREURS[k % len(COULEURS_LIVREURS)] for k in range(len(programme))]
+charges = charges_livreurs(programme)
 
 # ---------------------------------------------------------------------------
-# 3. Résultat
+# 3. Aujourd'hui : ce qu'il faut régler, la journée de chacun, la carte
 # ---------------------------------------------------------------------------
-st.subheader("3. Résultat")
-st.success(f"✅ **{len(programme)} livreur(s)**, {len(solution)} tournée(s) pour {len(livraisons)} livraisons. "
-           "Feuilles de route et carte ci-dessous.")
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Livreurs nécessaires", len(programme))
-k2.metric("Tournées", len(solution))
-k3.metric("Temps de travail total", duree_txt(travail),
-          delta=f"{100 * (travail - ref_travail) / ref_travail:+.0f} % vs à la main" if ref_travail else None,
-          delta_color="inverse")
-k4.metric("Distance totale", f"{km:.0f} km")
-st.caption("« À la main » : une planification soignée simulée, par secteurs autour du dépôt "
-           + ("et par créneau horaire" if inst.a_des_creneaux else "avec le meilleur ordre de passage dans chaque secteur")
-           + ". C'est une estimation : le vrai gain dépend de la façon dont vous planifiez aujourd'hui.")
+colis = int(inst.demandes[list(inst.clients)].sum())
+dernier = max((liv[-1]["retour"] for liv in programme if liv), default=0.0)
+st.markdown(html_titre(len(livraisons), len(programme), hhmm(dernier, debut_r),
+                       "TOURNÉES DU JOUR · " + res.get("nom_depot", "Dépôt").replace(" (", " ").rstrip(")").upper()
+                       + f" · {colis} COLIS"),
+            unsafe_allow_html=True)
 
-# Équité : qui porte la journée ?
+gauche, droite = st.columns([1.25, 1], gap="large")
+with gauche:
+    points = a_regler(inst, programme, noms, res["ecarts"], res["trop_gros"], erreurs, debut_r, journee_r)
+    st.markdown(html_points(points), unsafe_allow_html=True)
+with droite:
+    st.markdown(html_chiffres(travail, ref_travail, charges, km, inst.a_des_creneaux, len(solution)),
+                unsafe_allow_html=True)
+
+st.markdown(html_frise(inst, programme, noms, [resume_livreur(inst, liv) for liv in programme],
+                       debut_r, journee_r), unsafe_allow_html=True)
 if len(programme) > 1:
-    st.markdown("**La journée de chaque livreur**")
-    charges = [sum(t["retour"] - t["depart"] for t in liv) for liv in programme]
-    st.dataframe(pd.DataFrame([{
-        "Livreur": f"Livreur {k}", "Tournées": len(liv),
-        "Livraisons": sum(len(t["arrets"]) for t in liv),
-        "En tournée": duree_txt(charges[k - 1]),
-        "De … à": f"{hhmm(liv[0]['depart'], res['debut_h'])} → {hhmm(liv[-1]['retour'], res['debut_h'])}",
-    } for k, liv in enumerate(programme, 1)]), width="stretch", hide_index=True)
-    simple = affecter_livreurs(inst, solution, res["journee_min"], res["service"], 10.0, equilibrer=False)
+    simple = affecter_livreurs(inst, solution, journee_r, res["service"], 10.0, equilibrer=False)
     max_simple = max(l.travail for l in simple)
     if max(charges) < max_simple - 1:
         st.caption(f"Tournées réparties pour équilibrer les journées : la plus chargée fait "
-                   f"{duree_txt(max(charges))}, contre {duree_txt(max_simple)} en donnant chaque tournée "
-                   "au premier livreur libre. Même nombre de livreurs, même travail total.")
+                   f"{duree_txt(max(charges))} en tournée, contre {duree_txt(max_simple)} en donnant "
+                   "chaque tournée au premier livreur libre. Même nombre de livreurs, même travail total.")
     else:
-        st.caption("Tournées réparties pour équilibrer les journées : ici, la répartition la plus simple "
-                   "était déjà la plus équitable possible avec ces tournées.")
+        st.caption("Tournées réparties pour équilibrer les journées : avec ces tournées, "
+                   "aucune autre répartition n'est plus équitable.")
 
-etiquettes = []
-for k, liv in enumerate(programme, 1):
-    for r, _ in enumerate(liv, 1):
-        etiquettes.append(f"Livreur {k}" + (f" · tournée {r}" if len(liv) > 1 else ""))
-ordre = [[c for c, _ in t["arrets"]] for liv in programme for t in liv]
-st.iframe(carte_folium(D.reseau, inst, ordre, etiquettes=etiquettes).get_root().render(), height=560)
+etiquettes, couleurs_tournees, ordre = [], [], []
+for k, liv in enumerate(programme):
+    for r, t in enumerate(liv, 1):
+        etiquettes.append(noms[k] + (f" · tournée {r}" if len(liv) > 1 else ""))
+        couleurs_tournees.append(couleurs[k])
+        ordre.append([c for c, _ in t["arrets"]])
+st.iframe(carte_folium(D.reseau, inst, ordre, etiquettes=etiquettes, couleurs=couleurs_tournees,
+                       fond_attenue=True).get_root().render(), height=500)
 
-# Feuilles de route
+# ---------------------------------------------------------------------------
+# 4. Feuilles de route : une par livreur, prête à envoyer
+# ---------------------------------------------------------------------------
+st.markdown('<div class="yo-frise-tete" style="margin:8px 0 12px"><div class="yo-h2" role="heading" aria-level="2">FEUILLES DE ROUTE</div>'
+            '<span class="yo-legende">nommez chaque livreur, puis envoyez-lui sa journée sur WhatsApp</span></div>',
+            unsafe_allow_html=True)
 lignes_excel, textes = [], []
-for k, liv in enumerate(programme, 1):
-    texte = [f"*Livreur {k}* · {sum(len(t['arrets']) for t in liv)} livraisons"]
-    with st.expander(f"Livreur {k} : {len(liv)} tournée(s), {sum(len(t['arrets']) for t in liv)} livraisons, "
-                     f"{hhmm(liv[0]['depart'], res['debut_h'])} → {hhmm(liv[-1]['retour'], res['debut_h'])}"):
+for k, liv in enumerate(programme):
+    nom = noms[k]
+    nb = sum(len(t["arrets"]) for t in liv)
+    texte = [f"Bonjour {nom}, voici ta journée : {nb} livraisons."]
+    with st.expander(f"{nom} · {len(liv)} tournée(s), {nb} livraisons, "
+                     f"{hhmm(liv[0]['depart'], debut_r)} → {hhmm(liv[-1]['retour'], debut_r)}", key=f"feuille_{k}"):
+        c_nom, c_tel = st.columns(2)
+        c_nom.text_input("Nom du livreur", key=f"nom_liv_{k}", placeholder=f"Livreur {k + 1}")
+        c_tel.text_input("Son numéro WhatsApp (facultatif)", key=f"tel_liv_{k}", placeholder="77 123 45 67")
         for r, t in enumerate(liv, 1):
             arrets = t["arrets"]
-            colis = sum(int(inst.demandes[c]) for c, _ in arrets)
-            st.markdown(f"**Tournée {r}** : départ {hhmm(t['depart'], res['debut_h'])}, "
-                        f"retour {hhmm(t['retour'], res['debut_h'])}, {colis} colis à charger")
-            texte.append(f"\n_Tournée {r}_ · départ {hhmm(t['depart'], res['debut_h'])} · {colis} colis")
+            colis_t = sum(int(inst.demandes[c]) for c, _ in arrets)
+            st.markdown(f"**Tournée {r}** : départ {hhmm(t['depart'], debut_r)}, "
+                        f"retour {hhmm(t['retour'], debut_r)}, {colis_t} colis à charger")
+            texte.append(f"\n*Tournée {r}* · départ du dépôt à {hhmm(t['depart'], debut_r)} · {colis_t} colis")
             tab = []
             for rang, (c, h) in enumerate(arrets, 1):
                 l = livraisons[c - 1]
                 cren = (f"{hhmm(0, l['creneau_h'][0])}-{hhmm(0, l['creneau_h'][1])}" if l["creneau_h"] else "")
-                tab.append({"#": rang, "Heure prévue": hhmm(h, res["debut_h"]), "Client": l["nom"],
+                tab.append({"#": rang, "Heure prévue": hhmm(h, debut_r), "Client": l["nom"],
                             "Téléphone": l["telephone"], "Colis": l["colis"], "Créneau": cren,
                             "Adresse": l["adresse"]})
-                lignes_excel.append({"Livreur": k, "Tournée": r, "Ordre": rang,
-                                     "Heure prévue": hhmm(h, res["debut_h"]), "Client": l["nom"],
+                lignes_excel.append({"Livreur": nom, "Tournée": r, "Ordre": rang,
+                                     "Heure prévue": hhmm(h, debut_r), "Client": l["nom"],
                                      "Téléphone": l["telephone"], "Colis": l["colis"], "Créneau": cren,
                                      "Adresse": l["adresse"], "Latitude": round(l["lat"], 6),
                                      "Longitude": round(l["lon"], 6),
                                      "Google Maps": f"https://www.google.com/maps?q={l['lat']:.6f},{l['lon']:.6f}"})
-                texte.append(f"{rang}. {hhmm(h, res['debut_h'])} {l['nom']}"
+                texte.append(f"{rang}. {hhmm(h, debut_r)} {l['nom']}"
                              + (f" ({l['telephone']})" if l["telephone"] else "")
                              + f" · {l['colis']} colis" + (f" · créneau {cren}" if cren else "")
                              + (f" · {l['adresse']}" if l["adresse"] else ""))
             tab = pd.DataFrame(tab)
             vides = [col for col in ("Téléphone", "Créneau", "Adresse") if (tab[col] == "").all()]
             st.dataframe(tab.drop(columns=vides), width="stretch", hide_index=True)
-            points = [(inst.coords[0, 1], inst.coords[0, 0])] + \
-                     [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets] + \
-                     [(inst.coords[0, 1], inst.coords[0, 0])]
-            for n, url in enumerate(lien_maps(points), 1):
-                st.markdown(f"[🗺️ Itinéraire Google Maps{f' (partie {n})' if len(points) > 11 else ''}]({url})")
+            points_gps = [(inst.coords[0, 1], inst.coords[0, 0])] + \
+                         [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets] + \
+                         [(inst.coords[0, 1], inst.coords[0, 0])]
+            for n, url in enumerate(lien_maps(points_gps), 1):
+                st.markdown(f"[Itinéraire Google Maps{f' (partie {n})' if len(points_gps) > 11 else ''}]({url})")
                 texte.append(f"Itinéraire : {url}")
-        st.code("\n".join(texte), language=None)
-    textes.append("\n".join(texte))
+        texte.append("\nBonne route !")
+        message = "\n".join(texte)
+        st.markdown("**Message à envoyer**")
+        st.code(message, language=None, wrap_lines=True)
+        st.link_button("Ouvrir dans WhatsApp", lien_whatsapp(message, tels[k]), type="primary")
+        if tels[k] and not numero_whatsapp(tels[k]):
+            st.caption("Numéro non reconnu : WhatsApp vous demandera à qui envoyer le message.")
+    textes.append(message)
 
 d1, d2 = st.columns(2)
-d1.download_button("⬇️ Tournées (Excel)", tableau_tournees(lignes_excel), "tournees.xlsx",
-                   width="stretch")
-d2.download_button("⬇️ Messages WhatsApp (texte)", "\n\n".join(textes).encode("utf-8"), "feuilles_de_route.txt",
+d1.download_button("Tournées (Excel)", tableau_tournees(lignes_excel), "tournees.xlsx", width="stretch")
+d2.download_button("Messages WhatsApp (texte)", "\n\n".join(textes).encode("utf-8"), "feuilles_de_route.txt",
                    width="stretch")

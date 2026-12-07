@@ -1,0 +1,33 @@
+[project]
+name = "livraison-dakar"
+version = "0.1.0"
+description = "Optimisation des tournées de livraison à Dakar (CVRP sur réseau routier réel)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "ortools>=9.8",
+    "vrplib",
+    "pandas",
+    "openpyxl",
+    "matplotlib",
+    "folium",
+    "streamlit>=1.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+# Seulement pour reconstruire le réseau depuis un fichier OpenStreetMap (.osm.pbf) ;
+# l'interface utilise le réseau déjà prétraité (data/reseau_dakar.npz).
+osm = ["pyrosm"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

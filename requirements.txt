@@ -1,0 +1,9 @@
+# Dépendances de l'application web (mise en ligne sur Streamlit Community Cloud).
+# Les scripts d'expérience et les tests utilisent en plus ortools, vrplib et
+# matplotlib : voir pyproject.toml.
+streamlit==1.68.0  # version testée ; les plus récentes retirent des options utilisées
+numpy
+scipy
+pandas
+openpyxl
+folium

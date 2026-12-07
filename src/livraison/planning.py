@@ -18,8 +18,10 @@ from .instance import Instance, cout_tournee, horaires, nettoyer
 @dataclass
 class Livreur:
     tournees: list[list[int]]
-    duree: float               # minutes : trajets + temps passé chez les clients + rechargements
+    duree: float               # minutes. Sans créneaux : trajets + livraisons + rechargements.
+                               # Avec créneaux : amplitude (premier départ -> dernier retour).
     horaires: list[tuple[float, float]] | None = None   # (départ, retour) de chaque tournée
+    travail: float = 0.0       # minutes passées en tournée (somme des durées des tournées)
 
 
 def intervalle_tournee(inst: Instance, tournee: list[int]) -> tuple[float, float]:
@@ -45,18 +47,39 @@ def duree_tournee(inst: Instance, tournee: list[int], service_min: float) -> flo
 
 
 def affecter_livreurs(inst: Instance, solution: list[list[int]], journee_min: float = 480.0,
-                      service_min: float = 5.0, rechargement_min: float = 10.0) -> list[Livreur]:
-    """Répartit les tournées entre le moins de livreurs possible.
+                      service_min: float = 5.0, rechargement_min: float = 10.0,
+                      equilibrer: bool = True, temps_max_s: float = 5.0) -> list[Livreur]:
+    """Répartit les tournées entre livreurs.
 
-    Sans créneaux : bin packing des durées (First Fit Decreasing).
-    Avec créneaux : chaque tournée occupe un intervalle de temps fixe ; un
-    livreur enchaîne des tournées qui ne se chevauchent pas (rechargement
-    compris). Traiter les tournées par heure de départ et les donner au
-    livreur libre depuis le plus longtemps est OPTIMAL (coloration d'un
-    graphe d'intervalles).
+    Étape 1, nombre de livreurs :
+      - sans créneaux : bin packing des durées (First Fit Decreasing) ;
+      - avec créneaux : chaque tournée occupe un intervalle de temps fixe ; un
+        livreur enchaîne des tournées qui ne se chevauchent pas (rechargement
+        compris). Traiter les tournées par heure de départ et les donner au
+        livreur libre depuis le plus longtemps donne le nombre MINIMAL de
+        livreurs (coloration d'un graphe d'intervalles).
+
+    Étape 2 (equilibrer=True), équité : avec ce même nombre de livreurs, on
+    répartit les tournées pour que la journée la plus chargée soit la plus
+    courte possible (programme linéaire en nombres entiers, résolu exactement
+    par HiGHS). Avec créneaux, à charge égale, on réduit ensuite l'amplitude
+    des journées (éviter « une tournée le matin, une le soir »). Le temps de
+    travail total ne change pas : ce sont les mêmes tournées, seulement mieux
+    distribuées. Si le solveur ne conclut pas à temps, on garde la meilleure
+    des deux répartitions.
     """
     if inst.a_des_creneaux:
-        return _affecter_intervalles(inst, solution, rechargement_min)
+        glouton = _affecter_intervalles(inst, solution, rechargement_min)
+    else:
+        glouton = _affecter_ffd(inst, solution, journee_min, service_min, rechargement_min)
+    if not equilibrer or len(glouton) < 2:
+        return glouton
+    from .equite import equilibrer_livreurs
+    return equilibrer_livreurs(inst, glouton, journee_min, service_min, rechargement_min, temps_max_s)
+
+
+def _affecter_ffd(inst: Instance, solution: list[list[int]], journee_min: float,
+                  service_min: float, rechargement_min: float) -> list[Livreur]:
     durees = [(duree_tournee(inst, t, service_min), t) for t in nettoyer(solution)]
     durees.sort(key=lambda x: -x[0])
     livreurs: list[Livreur] = []
@@ -65,9 +88,10 @@ def affecter_livreurs(inst: Instance, solution: list[list[int]], journee_min: fl
             if l.duree + rechargement_min + d <= journee_min:
                 l.tournees.append(t)
                 l.duree += rechargement_min + d
+                l.travail += d
                 break
         else:
-            livreurs.append(Livreur([t], d))
+            livreurs.append(Livreur([t], d, None, d))
     return livreurs
 
 
@@ -89,6 +113,7 @@ def _affecter_intervalles(inst: Instance, solution: list[list[int]],
         l.tournees.append(t)
         l.horaires.append((depart, retour))
         l.duree = retour - l.horaires[0][0]
+        l.travail += retour - depart
         heapq.heappush(libres, (retour + rechargement_min, k))
     return livreurs
 

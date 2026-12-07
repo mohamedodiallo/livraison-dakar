@@ -171,3 +171,56 @@ def clarke_wright(inst: Instance) -> list[list[int]]:
             vues.add(id(t))
             solution.append(t)
     return nettoyer(solution)
+
+
+def _two_opt_tournee(inst: Instance, tournee: list[int]) -> list[int]:
+    """Ordre de passage amélioré par 2-opt dans une tournée (sans créneaux).
+    Le coût complet est recalculé à chaque essai : avec les sens uniques, la
+    matrice n'est pas symétrique et inverser un segment change son coût."""
+    c = inst.cout
+    r = [0, *tournee, 0]
+    cout = lambda s: sum(c[x, y] for x, y in zip(s, s[1:]))  # noqa: E731
+    actuel = cout(r)
+    ameliore = True
+    while ameliore:
+        ameliore = False
+        for i in range(1, len(r) - 2):
+            for j in range(i + 1, len(r) - 1):
+                nv = r[:i] + r[i:j + 1][::-1] + r[j + 1:]
+                cn = cout(nv)
+                if cn < actuel - 1e-9:
+                    r, actuel, ameliore = nv, cn, True
+    return r[1:-1]
+
+
+def planification_manuelle(inst: Instance) -> list[list[int]]:
+    """Référence « dispatcher soigneux », pour mesurer honnêtement le gain.
+
+    Sans créneaux : découpage en zones (balayage), puis le meilleur ordre de
+    passage possible dans chaque zone (2-opt).
+    Avec créneaux : on regroupe d'abord par créneau (les clients sans créneau
+    à part), puis par secteur, et on enchaîne au plus proche client dont le
+    créneau peut encore être tenu.
+    """
+    if not inst.a_des_creneaux:
+        return [_two_opt_tournee(inst, t) for t in nettoyer(balayage(inst))]
+    if inst.coords is None:
+        raise ValueError("La planification par secteurs nécessite les coordonnées des nœuds")
+    x0, y0 = inst.coords[0]
+    a, b = inst.fenetres[:, 0], inst.fenetres[:, 1]
+    classes: dict[float | None, list[int]] = {}
+    for c in inst.clients:
+        libre = a[c] <= a[0] + 1e-6 and b[c] >= b[0] - 1e-6
+        classes.setdefault(None if libre else float(a[c]), []).append(c)
+    solution = []
+    for groupe_creneau in classes.values():
+        groupe_creneau.sort(key=lambda i: math.atan2(inst.coords[i][1] - y0, inst.coords[i][0] - x0))
+        zone, charge = [], 0
+        for c in groupe_creneau:
+            if charge + inst.demandes[c] > inst.capacite:
+                solution.extend(_ppv_groupe(inst, zone))
+                zone, charge = [], 0
+            zone.append(c)
+            charge += inst.demandes[c]
+        solution.extend(_ppv_groupe(inst, zone))
+    return nettoyer(solution)

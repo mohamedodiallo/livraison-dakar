@@ -1,0 +1,506 @@
+[
+ {
+  "clients": 40,
+  "part_creneaux": 0.3,
+  "graine": 0,
+  "tournees": 4,
+  "glouton": {
+   "livreurs": 2,
+   "max": 256.6115383476191,
+   "min": 255.8156420809524,
+   "total": 512.4271804285715,
+   "amplitude_max": 562.0452203904763
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 256.6115383476191,
+   "min": 255.8156420809524,
+   "total": 512.4271804285715,
+   "amplitude_max": 562.0452203904763
+  },
+  "temps_s": 0.055066228999976374
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.3,
+  "graine": 1,
+  "tournees": 5,
+  "glouton": {
+   "livreurs": 2,
+   "max": 328.39236672380946,
+   "min": 190.68238153333328,
+   "total": 519.0747482571428,
+   "amplitude_max": 561.5603124571428
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 281.29397860476183,
+   "min": 237.78076965238085,
+   "total": 519.0747482571427,
+   "amplitude_max": 561.5603124571428
+  },
+  "temps_s": 0.008241653000027327
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.3,
+  "graine": 2,
+  "tournees": 4,
+  "glouton": {
+   "livreurs": 2,
+   "max": 252.1789728523808,
+   "min": 231.84207449523802,
+   "total": 484.02104734761883,
+   "amplitude_max": 405.93952415238084
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 252.1789728523808,
+   "min": 231.84207449523802,
+   "total": 484.02104734761883,
+   "amplitude_max": 405.93952415238084
+  },
+  "temps_s": 0.01104902399998764
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.3,
+  "graine": 3,
+  "tournees": 4,
+  "glouton": {
+   "livreurs": 2,
+   "max": 293.0180361619047,
+   "min": 204.52759138571435,
+   "total": 497.54562754761906,
+   "amplitude_max": 492.3941924238095
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 254.67706365714287,
+   "min": 242.8685638904762,
+   "total": 497.54562754761906,
+   "amplitude_max": 505.4722868095238
+  },
+  "temps_s": 0.009930483000005097
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.6,
+  "graine": 0,
+  "tournees": 5,
+  "glouton": {
+   "livreurs": 2,
+   "max": 330.77336288095233,
+   "min": 219.4092208238095,
+   "total": 550.1825837047618,
+   "amplitude_max": 506.91754622857144
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 296.27247274285713,
+   "min": 253.9101109619047,
+   "total": 550.1825837047618,
+   "amplitude_max": 535.978587
+  },
+  "temps_s": 0.008584337000002051
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.6,
+  "graine": 1,
+  "tournees": 5,
+  "glouton": {
+   "livreurs": 2,
+   "max": 308.87368129047604,
+   "min": 261.9589110523809,
+   "total": 570.832592342857,
+   "amplitude_max": 457.0650336333333
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 308.87368129047604,
+   "min": 261.9589110523809,
+   "total": 570.832592342857,
+   "amplitude_max": 457.0650336333333
+  },
+  "temps_s": 0.0031078320000119675
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.6,
+  "graine": 2,
+  "tournees": 4,
+  "glouton": {
+   "livreurs": 2,
+   "max": 259.2930828238096,
+   "min": 254.12969720476167,
+   "total": 513.4227800285712,
+   "amplitude_max": 545.7056805238093
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 259.2930828238096,
+   "min": 254.12969720476167,
+   "total": 513.4227800285712,
+   "amplitude_max": 545.7056805238093
+  },
+  "temps_s": 0.004382872999997289
+ },
+ {
+  "clients": 40,
+  "part_creneaux": 0.6,
+  "graine": 3,
+  "tournees": 5,
+  "glouton": {
+   "livreurs": 3,
+   "max": 262.07305315238096,
+   "min": 112.93090410476188,
+   "total": 536.3572399476191,
+   "amplitude_max": 453.2156259619047
+  },
+  "equilibre": {
+   "livreurs": 3,
+   "max": 235.93685610952383,
+   "min": 98.25485479999999,
+   "total": 536.3572399476191,
+   "amplitude_max": 413.56109280952376
+  },
+  "temps_s": 0.014890203999982532
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.3,
+  "graine": 0,
+  "tournees": 6,
+  "glouton": {
+   "livreurs": 3,
+   "max": 249.4780004809524,
+   "min": 217.07774813333333,
+   "total": 708.6199012904763,
+   "amplitude_max": 369.1551621476191
+  },
+  "equilibre": {
+   "livreurs": 3,
+   "max": 242.06415267619047,
+   "min": 229.27278581428573,
+   "total": 708.6199012904763,
+   "amplitude_max": 441.0101845285715
+  },
+  "temps_s": 0.012149586000020918
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.3,
+  "graine": 1,
+  "tournees": 7,
+  "glouton": {
+   "livreurs": 3,
+   "max": 274.2918881761904,
+   "min": 201.03264693333333,
+   "total": 729.5625676333333,
+   "amplitude_max": 540.3269467142857
+  },
+  "equilibre": {
+   "livreurs": 3,
+   "max": 261.449133647619,
+   "min": 227.47285946666673,
+   "total": 729.5625676333333,
+   "amplitude_max": 540.3269467142857
+  },
+  "temps_s": 0.026612212000031832
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.3,
+  "graine": 2,
+  "tournees": 6,
+  "glouton": {
+   "livreurs": 4,
+   "max": 370.75365318095254,
+   "min": 108.38126665714282,
+   "total": 703.2185795857145,
+   "amplitude_max": 520.7640535714286
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 233.05294069523808,
+   "min": 111.37982434285715,
+   "total": 703.2185795857145,
+   "amplitude_max": 531.2082555999999
+  },
+  "temps_s": 0.04147259399996983
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.3,
+  "graine": 3,
+  "tournees": 6,
+  "glouton": {
+   "livreurs": 4,
+   "max": 252.87469989523794,
+   "min": 82.09109246666668,
+   "total": 684.4956885714282,
+   "amplitude_max": 499.80717850952374
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 230.7091844333333,
+   "min": 107.70946622857133,
+   "total": 684.4956885714282,
+   "amplitude_max": 545.1480895761905
+  },
+  "temps_s": 0.055455719999997655
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.6,
+  "graine": 0,
+  "tournees": 7,
+  "glouton": {
+   "livreurs": 3,
+   "max": 350.7465923904763,
+   "min": 124.24286250952386,
+   "total": 757.6450772571429,
+   "amplitude_max": 526.6076326
+  },
+  "equilibre": {
+   "livreurs": 3,
+   "max": 253.30302710952375,
+   "min": 251.8363056476191,
+   "total": 757.6450772571429,
+   "amplitude_max": 530.5070411333334
+  },
+  "temps_s": 0.03659607200000892
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.6,
+  "graine": 1,
+  "tournees": 7,
+  "glouton": {
+   "livreurs": 3,
+   "max": 311.1202389952383,
+   "min": 205.48657375714293,
+   "total": 777.987629109524,
+   "amplitude_max": 500.3750048380954
+  },
+  "equilibre": {
+   "livreurs": 3,
+   "max": 282.3596978809526,
+   "min": 242.1498141333333,
+   "total": 777.987629109524,
+   "amplitude_max": 500.5807817
+  },
+  "temps_s": 0.036252689999969334
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.6,
+  "graine": 2,
+  "tournees": 6,
+  "glouton": {
+   "livreurs": 2,
+   "max": 402.31792198571435,
+   "min": 385.9369670095237,
+   "total": 788.254888995238,
+   "amplitude_max": 569.5162041904762
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 402.31792198571435,
+   "min": 385.93696700952376,
+   "total": 788.2548889952382,
+   "amplitude_max": 569.5162041904762
+  },
+  "temps_s": 0.01572005299999546
+ },
+ {
+  "clients": 60,
+  "part_creneaux": 0.6,
+  "graine": 3,
+  "tournees": 6,
+  "glouton": {
+   "livreurs": 2,
+   "max": 421.2770910857142,
+   "min": 364.2160779190477,
+   "total": 785.4931690047619,
+   "amplitude_max": 518.1552460285716
+  },
+  "equilibre": {
+   "livreurs": 2,
+   "max": 392.8252053857143,
+   "min": 392.66796361904755,
+   "total": 785.4931690047619,
+   "amplitude_max": 539.8856904809525
+  },
+  "temps_s": 0.012820096000041303
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.3,
+  "graine": 0,
+  "tournees": 9,
+  "glouton": {
+   "livreurs": 4,
+   "max": 315.0097745380951,
+   "min": 228.13712640952374,
+   "total": 1009.905617438095,
+   "amplitude_max": 579.2569942380952
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 313.5272018190475,
+   "min": 228.13712640952374,
+   "total": 1009.9056174380951,
+   "amplitude_max": 577.9920672666666
+  },
+  "temps_s": 0.10062766299995474
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.3,
+  "graine": 1,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 302.97403041428583,
+   "min": 220.19992255714283,
+   "total": 1016.626111252381,
+   "amplitude_max": 480.71644714761914
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 268.80161050952387,
+   "min": 239.33749391428574,
+   "total": 1016.626111252381,
+   "amplitude_max": 434.3442800190477
+  },
+  "temps_s": 0.0683659609999836
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.3,
+  "graine": 2,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 381.0789043761904,
+   "min": 103.61327239999986,
+   "total": 1040.4514622285712,
+   "amplitude_max": 487.30529661904757
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 274.40574739523805,
+   "min": 245.05704306190478,
+   "total": 1040.4514622285712,
+   "amplitude_max": 529.932257304762
+  },
+  "temps_s": 0.15602670499998794
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.3,
+  "graine": 3,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 276.6464736285713,
+   "min": 220.6119571190478,
+   "total": 979.5138510952381,
+   "amplitude_max": 529.8620882333333
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 276.6464736285713,
+   "min": 199.79272835238098,
+   "total": 979.5138510952381,
+   "amplitude_max": 529.8620882333333
+  },
+  "temps_s": 0.10202502300001015
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.6,
+  "graine": 0,
+  "tournees": 9,
+  "glouton": {
+   "livreurs": 4,
+   "max": 360.21751074285703,
+   "min": 122.10237693333335,
+   "total": 1123.5785842999999,
+   "amplitude_max": 536.9190303380952
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 331.83267958095234,
+   "min": 226.37362042380943,
+   "total": 1123.5785842999996,
+   "amplitude_max": 478.62090531904767
+  },
+  "temps_s": 0.11883320600003344
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.6,
+  "graine": 1,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 342.4632289142858,
+   "min": 207.56097095714284,
+   "total": 1121.819223442857,
+   "amplitude_max": 520.5121164761906
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 309.21242595714284,
+   "min": 227.0105956000001,
+   "total": 1121.819223442857,
+   "amplitude_max": 501.52627191428576
+  },
+  "temps_s": 0.1419567519999987
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.6,
+  "graine": 2,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 418.287869757143,
+   "min": 108.4110242999999,
+   "total": 1095.2344475238096,
+   "amplitude_max": 556.593477057143
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 306.82279621904746,
+   "min": 217.33923931904775,
+   "total": 1095.2344475238096,
+   "amplitude_max": 556.1936243095239
+  },
+  "temps_s": 0.14912680899999486
+ },
+ {
+  "clients": 90,
+  "part_creneaux": 0.6,
+  "graine": 3,
+  "tournees": 10,
+  "glouton": {
+   "livreurs": 4,
+   "max": 351.34080194761884,
+   "min": 132.07181781428557,
+   "total": 1078.1562584571425,
+   "amplitude_max": 498.2286519142856
+  },
+  "equilibre": {
+   "livreurs": 4,
+   "max": 299.2496155952381,
+   "min": 208.79337613333314,
+   "total": 1078.1562584571425,
+   "amplitude_max": 490.9017442142856
+  },
+  "temps_s": 0.11274577699998645
+ }
+]

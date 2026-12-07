@@ -22,13 +22,21 @@ from livraison.carte import carte_folium  # noqa: E402
 from livraison.dakar import DonneesDakar, construire_instance, generer_journee  # noqa: E402
 from livraison.fichier_livraisons import lire_livraisons, modele_excel, tableau_tournees  # noqa: E402
 from livraison.instance import cout_solution, nettoyer, verifier  # noqa: E402
-from livraison.planning import affecter_livreurs, programme_journee, temps_travail  # noqa: E402
-from livraison.solveurs.constructifs import balayage, clarke_wright  # noqa: E402
+from livraison.planning import programme_journee, temps_travail  # noqa: E402
+from livraison.solveurs.constructifs import clarke_wright, planification_manuelle  # noqa: E402
 from livraison.solveurs.recherche_locale import ruine_reconstruction  # noqa: E402
 
 RESEAU = RACINE / "data" / "reseau_dakar.npz"
 
 st.set_page_config(page_title="Tournées de livraison · Dakar", page_icon="🛵", layout="wide")
+
+# Quelques retouches : textes du dépôt de fichier en français, boutons sur une ligne.
+st.markdown("""<style>
+[data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
+[data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"] p {display: none;}
+[data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"]::after {content: "Choisir un fichier";}
+.stButton button p, .stDownloadButton button p {white-space: nowrap;}
+</style>""", unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Chargement du réseau routier de Dakar…")
@@ -76,15 +84,16 @@ with st.sidebar:
         depot, nom_depot = D.position_quartier(choix_depot), f"Dépôt ({choix_depot})"
 
     vehicule = st.radio("Véhicule", ["moto", "voiture"], horizontal=True)
-    capacite = st.number_input("Colis par véhicule et par tournée", 1, 500, 20 if vehicule == "moto" else 60)
-    pointe = st.toggle("Circulation d'heure de pointe", value=False,
-                       help="Ralentit surtout les grands axes (VDN, autoroute, Corniche…)")
     c1, c2 = st.columns(2)
     debut_h = c1.number_input("Début (h)", 5.0, 14.0, 9.0, 0.5)
     fin_h = c2.number_input("Fin (h)", 10.0, 23.0, 19.0, 0.5)
-    service = st.number_input("Minutes par livraison", 1, 30, 5)
-    duree_calcul = st.slider("Temps de calcul (s)", 5, 60, 15,
-                             help="Plus long = tournées un peu meilleures, surtout au-delà de 100 livraisons")
+    with st.expander("Réglages avancés"):
+        capacite = st.number_input("Colis par véhicule et par tournée", 1, 500, 20 if vehicule == "moto" else 60)
+        service = st.number_input("Minutes passées par livraison", 1, 30, 5)
+        pointe = st.toggle("Circulation d'heure de pointe", value=False,
+                           help="Ralentit surtout les grands axes (VDN, autoroute, Corniche…)")
+        duree_calcul = st.slider("Temps de calcul (s)", 5, 60, 15,
+                                 help="Plus long = tournées un peu meilleures, surtout au-delà de 100 livraisons")
     st.caption("Réseau routier © contributeurs OpenStreetMap (ODbL). Vitesses et embouteillages : "
                "estimations à calibrer.")
 
@@ -98,13 +107,21 @@ st.title("🛵 Tournées de livraison à Dakar")
 st.write("Déposez la liste des livraisons du jour : l'outil répartit les colis entre les livreurs, "
          "choisit l'ordre de passage sur le vrai réseau routier et prépare la feuille de route de chacun.")
 
-st.subheader("1. Les livraisons du jour")
-col_a, col_b, col_c = st.columns([2, 1, 1])
-fichier = col_a.file_uploader("Fichier Excel ou CSV (une ligne par livraison)", type=["xlsx", "xls", "csv"])
-col_b.download_button("📄 Télécharger le modèle Excel", modele_excel(), "modele_livraisons.xlsx",
-                      use_container_width=True)
-nb_exemple = col_c.number_input("Livraisons de la journée d'exemple", 10, 200, 60, 10)
-if col_c.button("🎲 Essayer avec une journée d'exemple", use_container_width=True):
+deja_calcule = st.session_state.get("resultat") is not None
+section1 = st.expander("1. Les livraisons du jour", expanded=not deja_calcule)
+col_a, col_b = section1.columns(2, gap="large")
+with col_a.container(border=True):
+    st.markdown("**Vos livraisons**")
+    st.caption("Fichier Excel ou CSV, une ligne par livraison, avec un lien Google Maps ou un point GPS.")
+    fichier = st.file_uploader("Fichier des livraisons", type=["xlsx", "xls", "csv"], label_visibility="collapsed")
+    st.download_button("📄 Télécharger le modèle Excel", modele_excel(), "modele_livraisons.xlsx")
+with col_b.container(border=True):
+    st.markdown("**Pas de fichier sous la main ?**")
+    st.caption("Essayez avec une journée inventée : des adresses tirées au hasard dans Dakar, "
+               "dont certaines avec un créneau horaire.")
+    nb_exemple = st.slider("Nombre de livraisons", 10, 200, 60, 10)
+    essai = st.button("🎲 Essayer avec un exemple", type="primary")
+if essai:
     inst_ex = generer_journee(D, int(nb_exemple), depot, part_creneaux=0.3,
                               duree_journee_min=journee_min, graine=int(time.time()) % 10_000)
     st.session_state["livraisons"] = [
@@ -125,13 +142,13 @@ if fichier is not None and st.session_state.get("fichier") != (fichier.name, fic
 lecture = st.session_state.get("lecture")
 if lecture is not None and fichier is not None:
     for e in lecture.erreurs:
-        st.error(e)
+        section1.error(e)
     for a in lecture.avertissements:
-        st.warning(a)
+        section1.warning(a)
 
 livraisons = st.session_state.get("livraisons", [])
 if not livraisons:
-    st.info("Pas encore de livraisons : déposez un fichier, ou essayez la journée d'exemple.")
+    st.info("👆 Déposez votre fichier, ou cliquez sur « Essayer avec un exemple ».")
     st.stop()
 
 apercu = pd.DataFrame([{
@@ -139,10 +156,9 @@ apercu = pd.DataFrame([{
     "Créneau": (f"{hhmm(0, l['creneau_h'][0])}-{hhmm(0, l['creneau_h'][1])}" if l["creneau_h"] else "journée"),
     "Latitude": round(l["lat"], 5), "Longitude": round(l["lon"], 5), "Adresse": l["adresse"],
 } for l in livraisons])
-st.write(f"**{len(livraisons)} livraisons**, {int(apercu['Colis'].sum())} colis, "
-         f"{int((apercu['Créneau'] != 'journée').sum())} avec un créneau.")
-with st.expander("Voir la liste"):
-    st.dataframe(apercu, use_container_width=True, hide_index=True)
+section1.write(f"**{len(livraisons)} livraisons**, {int(apercu['Colis'].sum())} colis, "
+               f"{int((apercu['Créneau'] != 'journée').sum())} avec un créneau.")
+section1.dataframe(apercu, use_container_width=True, hide_index=True, height=220)
 
 hors_journee = [l for l in livraisons if l["creneau_h"] and (l["creneau_h"][1] <= debut_h or l["creneau_h"][0] >= fin_h)]
 if hors_journee:
@@ -154,6 +170,7 @@ if hors_journee:
 # 2. Calcul
 # ---------------------------------------------------------------------------
 st.subheader("2. Calcul des tournées")
+st.write(f"**{len(livraisons)} livraisons** prêtes. Le calcul prend environ {duree_calcul + 5} secondes.")
 if st.button("🚀 Calculer les tournées", type="primary"):
     clients = [dict(nom=l["nom"], lon=l["lon"], lat=l["lat"], colis=min(l["colis"], capacite),
                     creneau=None if not l["creneau_h"] else
@@ -169,11 +186,12 @@ if st.button("🚀 Calculer les tournées", type="primary"):
         initiale = clarke_wright(inst)
         st.write(f"Optimisation ({duree_calcul} s)…")
         solution = ruine_reconstruction(inst, initiale, duree=float(duree_calcul))
-        reference = balayage(inst)
+        reference = planification_manuelle(inst)
         statut.update(label="Tournées calculées", state="complete", expanded=False)
     st.session_state["resultat"] = dict(inst=inst, solution=solution, reference=reference, ecarts=ecarts,
                                         trop_gros=trop_gros, debut_h=debut_h, service=float(service),
                                         journee_min=journee_min)
+    st.rerun()  # réaffiche la page avec la liste repliée : le résultat remonte sous les yeux
 
 res = st.session_state.get("resultat")
 if res is None:
@@ -200,7 +218,6 @@ dist = D.reseau.matrice(np.array(inst.meta["noeuds_reseau"]), "distance")
 km = sum(dist[a, b] for t in solution for a, b in zip([0, *t], [*t, 0]))
 
 ref = nettoyer(res["reference"])
-ref_liv = len(affecter_livreurs(inst, ref, res["journee_min"], res["service"]))
 ref_travail = (temps_travail(inst, ref) if inst.a_des_creneaux
                else sum(t["retour"] - t["depart"] for liv in programme_journee(inst, ref, res["service"], 10.0,
                                                                                 res["journee_min"]) for t in liv))
@@ -209,16 +226,18 @@ ref_travail = (temps_travail(inst, ref) if inst.a_des_creneaux
 # 3. Résultat
 # ---------------------------------------------------------------------------
 st.subheader("3. Résultat")
+st.success(f"✅ **{len(programme)} livreur(s)**, {len(solution)} tournée(s) pour {len(livraisons)} livraisons. "
+           "Feuilles de route et carte ci-dessous.")
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Livreurs nécessaires", len(programme), delta=f"{len(programme) - ref_liv:+d} vs par zones"
-          if ref_liv != len(programme) else None, delta_color="inverse")
+k1.metric("Livreurs nécessaires", len(programme))
 k2.metric("Tournées", len(solution))
 k3.metric("Temps de travail total", duree_txt(travail),
-          delta=f"{100 * (travail - ref_travail) / ref_travail:+.0f} % vs par zones" if ref_travail else None,
+          delta=f"{100 * (travail - ref_travail) / ref_travail:+.0f} % vs à la main" if ref_travail else None,
           delta_color="inverse")
 k4.metric("Distance totale", f"{km:.0f} km")
-st.caption("« Par zones » : chaque livreur prend un secteur autour du dépôt et enchaîne au plus proche, "
-           "comme une planification faite à la main.")
+st.caption("« À la main » : une planification soignée simulée, par secteurs autour du dépôt "
+           + ("et par créneau horaire" if inst.a_des_creneaux else "avec le meilleur ordre de passage dans chaque secteur")
+           + ". C'est une estimation : le vrai gain dépend de la façon dont vous planifiez aujourd'hui.")
 
 etiquettes = []
 for k, liv in enumerate(programme, 1):
@@ -256,7 +275,9 @@ for k, liv in enumerate(programme, 1):
                              + (f" ({l['telephone']})" if l["telephone"] else "")
                              + f" · {l['colis']} colis" + (f" · créneau {cren}" if cren else "")
                              + (f" · {l['adresse']}" if l["adresse"] else ""))
-            st.dataframe(pd.DataFrame(tab), use_container_width=True, hide_index=True)
+            tab = pd.DataFrame(tab)
+            vides = [col for col in ("Téléphone", "Créneau", "Adresse") if (tab[col] == "").all()]
+            st.dataframe(tab.drop(columns=vides), use_container_width=True, hide_index=True)
             points = [(inst.coords[0, 1], inst.coords[0, 0])] + \
                      [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets] + \
                      [(inst.coords[0, 1], inst.coords[0, 0])]

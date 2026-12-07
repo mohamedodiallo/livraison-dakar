@@ -152,7 +152,56 @@ confier au premier livreur libre donne l'optimum.
 Gehring & Homberger (C1_2_1, 200 clients), dont les meilleures solutions sont
 publiées, ainsi que des tests contre la force brute pour les deux objectifs.
 
-## 8. Extensions prévues
+## 8. Équité entre livreurs
+
+Le coloriage glouton de la section 7 minimise le nombre de livreurs, mais il donne
+au premier livreur toutes les tournées qu'il peut enchaîner. Sur la journée de
+démonstration, un livreur passe 6 h 25 en tournée et un autre 1 h 20, pour le même
+travail total. La répartition devient donc un problème d'optimisation à part
+entière.
+
+**Données.** $T$ tournées, de durée $d_t$ et d'intervalle $[\text{dép}_t, \text{ret}_t]$ ;
+$K$ livreurs, le nombre minimal trouvé par le coloriage ; $\rho$ = 10 min de
+rechargement.
+
+**Variables.** $y_{tk} \in \{0,1\}$ vaut 1 si la tournée $t$ est confiée au livreur $k$ ;
+$W \ge 0$ est la charge du livreur le plus chargé.
+
+**Étape 1 : minimiser la journée la plus chargée.**
+
+$$\min W \quad \text{s.c.} \quad \sum_k y_{tk} = 1 \;\; \forall t, \qquad \sum_t d_t\, y_{tk} \le W \;\; \forall k,$$
+
+$$\sum_{t \in C} y_{tk} \le 1 \quad \forall k,\; \forall C \in \mathcal{C}$$
+
+où $\mathcal{C}$ est l'ensemble des cliques maximales du graphe des chevauchements
+(intervalles $[\text{dép}_t, \text{ret}_t + \rho)$). C'est un graphe d'intervalles :
+chaque clique maximale est l'ensemble des tournées en cours au départ de l'une
+d'elles. Il y a donc au plus $T$ cliques, et ces contraintes sont plus fortes que les
+contraintes par paires $y_{tk} + y_{uk} \le 1$. Sans créneaux, les cliques sont
+remplacées par la durée de la journée :
+$\sum_t (d_t + \rho)\, y_{tk} \le J + \rho$. On impose $y_{1,1} = 1$ pour casser la
+symétrie entre livreurs.
+
+**Étape 2 : à charge égale, raccourcir les journées.** Avec $W \le W^* + 0{,}5$ min,
+on minimise $\sum_k (f_k - e_k)$, où $e_k \le \text{dép}_t + M(1 - y_{tk})$ et
+$f_k \ge \text{ret}_t - M(1 - y_{tk})$. On évite ainsi « une tournée le matin, une le
+soir » quand une autre répartition aussi équitable existe.
+
+**Résolution et garanties.**
+- Le problème est petit (quelques dizaines de variables binaires) : HiGHS le résout
+  exactement en moins de 0,2 s.
+- Le résultat est revérifié par un contrôle indépendant du modèle : chaque tournée
+  affectée une fois, aucun chevauchement. Il n'est retenu que s'il est au moins
+  aussi bon que la répartition gloutonne.
+- Les tests comparent l'étape 1 à une énumération exhaustive des répartitions
+  (`tests/test_equite.py`).
+
+**Limite.** Les tournées sont fixées avant la répartition. Quand les créneaux
+imposent des tournées à heure fixe, un écart peut rester parce qu'aucun partage de
+ces tournées ne fait mieux. La vraie réponse est le VRP multi-voyages intégré
+(section 9).
+
+## 9. Extensions prévues
 
 - **Temps de trajet qui dépendent de l'heure de départ**, au lieu de deux périodes
   fixes. C'est la suite naturelle maintenant qu'on connaît l'heure de passage.

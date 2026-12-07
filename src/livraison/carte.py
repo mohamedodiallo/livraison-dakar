@@ -26,21 +26,24 @@ def carte_tournees(reseau: Reseau, inst: Instance, solution: list[list[int]],
 
 
 def carte_folium(reseau: Reseau, inst: Instance, solution: list[list[int]], titre: str = "",
-                 etiquettes: list[str] | None = None) -> folium.Map:
+                 etiquettes: list[str] | None = None, couleurs: list[str] | None = None,
+                 tuiles: str = "OpenStreetMap", fond_attenue: bool = False) -> folium.Map:
     """Carte interactive (objet folium). `etiquettes` : nom de chaque tournée
-    dans la légende (par défaut « Tournée k »)."""
+    dans la légende (par défaut « Tournée k ») ; `couleurs` : couleur de chaque
+    tournée (par exemple celle de son livreur) ; `tuiles` : fond de carte ;
+    `fond_attenue` : fond en gris clair, pour que les tournées ressortent."""
     noeuds = inst.meta["noeuds_reseau"]
     _, pred = reseau.matrice(noeuds, inst.meta.get("critere", "temps"),
                              inst.meta.get("vehicule", "moto"), inst.meta.get("periode", "creuse"),
                              avec_chemins=True)
     lon, lat = inst.coords[:, 0], inst.coords[:, 1]
     # Molette désactivée : sinon, dans une page, la carte « capture » le défilement.
-    m = folium.Map(location=[float(lat.mean()), float(lon.mean())], zoom_start=12, tiles="OpenStreetMap",
+    m = folium.Map(location=[float(lat.mean()), float(lon.mean())], zoom_start=12, tiles=tuiles,
                    scrollWheelZoom=False)
     m.fit_bounds([[float(lat.min()), float(lon.min())], [float(lat.max()), float(lon.max())]], padding=(20, 20))
 
     for k, t in enumerate(nettoyer(solution)):
-        couleur = COULEURS[k % len(COULEURS)]
+        couleur = couleurs[k] if couleurs else COULEURS[k % len(COULEURS)]
         nom = etiquettes[k] if etiquettes else f"Tournée {k + 1}"
         groupe = folium.FeatureGroup(
             name=f"{nom} : {len(t)} arrêts, {cout_tournee(inst, t):.0f} {inst.unite}")
@@ -60,6 +63,9 @@ def carte_folium(reseau: Reseau, inst: Instance, solution: list[list[int]], titr
     folium.Marker([float(lat[0]), float(lon[0])], tooltip=inst.nom_noeud(0),
                   icon=folium.Icon(color="black", icon="home")).add_to(m)
     folium.LayerControl(collapsed=True).add_to(m)
+    if fond_attenue:
+        m.get_root().header.add_child(folium.Element(
+            "<style>.leaflet-tile-pane{filter:grayscale(1) contrast(.85) brightness(1.06)}</style>"))
     if titre:
         m.get_root().html.add_child(folium.Element(
             f'<div style="position:fixed;top:10px;left:60px;z-index:9999;background:white;'

@@ -34,7 +34,10 @@ def carte_folium(reseau: Reseau, inst: Instance, solution: list[list[int]], titr
                              inst.meta.get("vehicule", "moto"), inst.meta.get("periode", "creuse"),
                              avec_chemins=True)
     lon, lat = inst.coords[:, 0], inst.coords[:, 1]
-    m = folium.Map(location=[float(lat.mean()), float(lon.mean())], zoom_start=12, tiles="OpenStreetMap")
+    # Molette désactivée : sinon, dans une page, la carte « capture » le défilement.
+    m = folium.Map(location=[float(lat.mean()), float(lon.mean())], zoom_start=12, tiles="OpenStreetMap",
+                   scrollWheelZoom=False)
+    m.fit_bounds([[float(lat.min()), float(lon.min())], [float(lat.max()), float(lon.max())]], padding=(20, 20))
 
     for k, t in enumerate(nettoyer(solution)):
         couleur = COULEURS[k % len(COULEURS)]
@@ -56,7 +59,7 @@ def carte_folium(reseau: Reseau, inst: Instance, solution: list[list[int]], titr
 
     folium.Marker([float(lat[0]), float(lon[0])], tooltip=inst.nom_noeud(0),
                   icon=folium.Icon(color="black", icon="home")).add_to(m)
-    folium.LayerControl(collapsed=False).add_to(m)
+    folium.LayerControl(collapsed=True).add_to(m)
     if titre:
         m.get_root().html.add_child(folium.Element(
             f'<div style="position:fixed;top:10px;left:60px;z-index:9999;background:white;'

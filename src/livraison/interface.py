@@ -148,7 +148,7 @@ def a_regler(inst: Instance, programme: list[list[dict]], noms_livreurs: list[st
 
 
 def html_entete(titre: str) -> str:
-    return (f'<div class="yo-entete"><span class="yo-marque">YOON<i></i></span>'
+    return (f'<div class="yo-entete"><span class="yo-marque">WAAJAL<i></i></span>'
             f'<span class="yo-titre">{escape(titre)}</span></div>')
 
 

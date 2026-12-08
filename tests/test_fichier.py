@@ -93,3 +93,105 @@ def test_creneau_hors_des_24_heures_ignore():
     from livraison.fichier_livraisons import lire_creneau
     assert lire_creneau("25h-26h") is None
     assert lire_creneau("22h-24h") == (22.0, 24.0)
+
+
+# ---------------------------------------------------------------------------
+# Liens courts Google Maps (maps.app.goo.gl) : ouverts par l'application
+# ---------------------------------------------------------------------------
+class _Reponse:
+    def __init__(self, url, texte="", historique=(), ok=True):
+        self.url, self.text, self.ok = url, texte, ok
+        self.history = [type("R", (), {"headers": {"Location": h}})() for h in historique]
+
+
+@pytest.mark.parametrize("reponse, attendu", [
+    # le cas courant : la redirection mène à l'adresse complète du lieu
+    (_Reponse("https://www.google.com/maps/place/Boutique/@14.70,-17.46,17z/data=!3d14.71671!4d-17.46772"),
+     (14.71671, -17.46772)),
+    # position partagée : ?q=lat%2Clon dans une redirection intermédiaire
+    (_Reponse("https://www.google.com/maps", historique=["https://maps.google.com/?q=14.6928%2C-17.4467"]),
+     (14.6928, -17.4467)),
+    # adresse finale sans coordonnées : on lit l'aperçu de la carte dans la page
+    (_Reponse("https://www.google.com/maps/place/X/data=!4m2!3m1!1s0x0:0x1",
+              '<meta content="https://maps.google.com/maps/api/staticmap?center=14.7645%2C-17.3660&amp;zoom=15">'),
+     (14.7645, -17.366)),
+    # dernier recours : l'état initial de la page (longitude d'abord)
+    (_Reponse("https://www.google.com/maps/place/X", "APP_INITIALIZATION_STATE=[[[2034.5,-17.4467,14.6928],[0,0,0]"),
+     (14.6928, -17.4467)),
+    (_Reponse("https://www.google.com/maps/place/X", "rien"), None),
+])
+def test_ouvrir_lien_court(monkeypatch, reponse, attendu):
+    import requests
+    from livraison import fichier_livraisons as fl
+    monkeypatch.setattr(requests, "get", lambda *a, **k: reponse)
+    assert fl._ouvrir_lien_court("https://maps.app.goo.gl/x", 1) == attendu
+
+
+def test_lien_court_sans_connexion_se_retente(monkeypatch):
+    import requests
+    from livraison import fichier_livraisons as fl
+    url = "https://maps.app.goo.gl/RetenteApresPanne"
+
+    def panne(*a, **k):
+        raise requests.ConnectionError("pas de réseau")
+    monkeypatch.setattr(requests, "get", panne)
+    assert fl.resoudre_lien_court(url) is None
+    monkeypatch.setattr(requests, "get", lambda *a, **k: _Reponse("https://maps.google.com/?q=14.7,-17.45"))
+    assert fl.resoudre_lien_court(url) == (14.7, -17.45)        # l'échec n'a pas été mémorisé
+
+
+def test_fichier_avec_liens_courts():
+    appels = []
+
+    def resoudre(url):
+        appels.append(url)
+        return {"https://maps.app.goo.gl/Bon1": (14.72, -17.47)}.get(url)
+    csv = ("client;position\n"
+           "A;Voici ma position https://maps.app.goo.gl/Bon1 merci\n"
+           "B;https://maps.app.goo.gl/Bon1\n"                  # même lien : ouvert une seule fois
+           "C;https://maps.app.goo.gl/Mort2\n"
+           "D;14.70, -17.45\n")
+    lecture = lire_livraisons(io.BytesIO(csv.encode()), "x.csv", resoudre=resoudre)
+    assert [l["nom"] for l in lecture.livraisons] == ["A", "B", "D"]
+    assert (lecture.livraisons[0]["lat"], lecture.livraisons[0]["lon"]) == (14.72, -17.47)
+    assert sorted(appels) == ["https://maps.app.goo.gl/Bon1", "https://maps.app.goo.gl/Mort2"]
+    assert len(lecture.erreurs) == 1 and "Ligne 4" in lecture.erreurs[0] and "Mort2" in lecture.erreurs[0]
+
+
+def test_saisie_dans_l_application():
+    """Le tableau saisi dans l'application : lignes vides ignorées, colis vide = 1, numéros à partir de 1."""
+    from livraison.fichier_livraisons import lire_tableau
+    saisie = pd.DataFrame({
+        "Client": ["Awa", "", "Moussa", None],
+        "Téléphone": ["77 000 00 01", "", "", None],
+        "Position": ["14.6924, -17.4631", "", "texte sans position", None],
+        "Colis": [2, None, None, None],
+        "Créneau": ["9h-11h", "", "", None],
+        "Adresse": ["Point E", "", "", None],
+    })
+    lecture = lire_tableau(saisie, resoudre=lambda u: None, premiere_ligne=1)
+    assert len(lecture.livraisons) == 1 and lecture.livraisons[0]["colis"] == 2
+    assert lecture.livraisons[0]["creneau_h"] == (9, 11)
+    assert lecture.erreurs == ["Ligne 3 : position introuvable (cellule vide ou texte sans coordonnées)"]
+
+
+def test_saisie_vide():
+    from livraison.fichier_livraisons import lire_tableau
+    vide = pd.DataFrame({"Client": [""] * 3, "Position": [""] * 3, "Colis": [None] * 3})
+    assert lire_tableau(vide).erreurs == ["Aucune livraison : le tableau est vide."]
+
+
+def test_position_dans_une_autre_colonne():
+    """Lien ou coordonnées tapés dans la mauvaise case, ou colonne au nom inconnu : on les retrouve."""
+    from livraison.fichier_livraisons import lire_tableau
+    df = pd.DataFrame({"Client": ["Awa", "Moussa"], "Où livrer": ["", "https://maps.google.com/?q=14.75,-17.50"],
+                       "Remarque": ["14.6924, -17.4631", "portail bleu"]})
+    lecture = lire_tableau(df, resoudre=lambda u: None)
+    assert [(l["lat"], l["lon"]) for l in lecture.livraisons] == [(14.6924, -17.4631), (14.75, -17.5)]
+    assert not lecture.erreurs
+
+
+def test_aucune_position_nulle_part():
+    from livraison.fichier_livraisons import lire_tableau
+    lecture = lire_tableau(pd.DataFrame({"Client": ["Awa"], "Quartier": ["Point E"]}))
+    assert lecture.erreurs and lecture.erreurs[0].startswith("Aucune position trouvée")

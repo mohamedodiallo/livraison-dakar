@@ -14,9 +14,11 @@ contre des optimums publiés.
 1. Double-cliquer sur **`lancer.bat`**. Au premier lancement, les bibliothèques
    s'installent, ce qui prend quelques minutes. Il faut Python ou Anaconda.
 2. La page s'ouvre dans le navigateur (`http://localhost:8501`).
-3. Déposer le fichier Excel des livraisons du jour. Le **modèle** se télécharge
-   depuis la page, et le bouton « Essayer avec un exemple » permet d'essayer sans fichier
-   (journée inventée, toujours la même pour un nombre de livraisons donné).
+3. Donner les livraisons du jour, de trois façons au choix :
+   - **Fichier** : déposer un fichier Excel ou CSV (le **modèle** se télécharge depuis la page) ;
+   - **Saisir** : taper les livraisons dans le tableau de la page, ou les y coller depuis un tableur ;
+   - **Exemple** : essayer sur une journée inventée, toujours la même pour un nombre de
+     livraisons donné.
 4. Régler le dépôt, le véhicule, le nombre de livreurs disponibles et les horaires, puis
    cliquer sur **Préparer la journée**. Avec plus de livreurs que le minimum, les
    journées sont plus courtes ; avec moins, l'outil dit combien il en manque. Si l'on
@@ -30,8 +32,9 @@ contre des optimums publiés.
    - l'export Excel et l'ensemble des messages en texte.
 
 Dans le fichier, chaque livraison a besoin d'une **position**. Ce peut être un lien
-Google Maps complet, des coordonnées « 14.69, -17.45 », ou deux colonnes Latitude et
-Longitude. Les colonnes Client, Téléphone, Colis, Créneau (« 9h-11h ») et Adresse
+Google Maps, complet ou court (`maps.app.goo.gl/…`, celui du bouton « Partager »),
+des coordonnées « 14.69, -17.45 », ou deux colonnes Latitude et Longitude. Les liens
+courts sont ouverts par l'application, ce qui demande une connexion. Les colonnes Client, Téléphone, Colis, Créneau (« 9h-11h ») et Adresse
 sont facultatives.
 
 Sans le lanceur : `pip install -e .` puis `streamlit run app.py`.

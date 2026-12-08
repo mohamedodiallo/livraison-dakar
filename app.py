@@ -23,7 +23,8 @@ sys.path.insert(0, str(RACINE / "src"))
 
 from livraison.carte import carte_folium  # noqa: E402
 from livraison.dakar import DonneesDakar, construire_instance, generer_journee  # noqa: E402
-from livraison.fichier_livraisons import lire_livraisons, modele_excel, tableau_tournees  # noqa: E402
+from livraison.fichier_livraisons import (lire_livraisons, lire_tableau, modele_excel,  # noqa: E402
+                                          tableau_tournees)
 from livraison.instance import nettoyer, verifier  # noqa: E402
 from livraison.interface import (COULEURS_LIVREURS, STYLE, Point, a_regler, charges_livreurs,  # noqa: E402
                                  html_chiffres, html_entete, html_frise, html_points, html_titre, lien_whatsapp,
@@ -153,7 +154,7 @@ periode = "pointe" if pointe else "creuse"
 # 1. Les livraisons
 # ---------------------------------------------------------------------------
 st.markdown(html_entete("Tournées de livraison à Dakar"), unsafe_allow_html=True)
-st.write("Déposez la liste des livraisons du jour : l'outil répartit les colis entre les livreurs, "
+st.write("Donnez la liste des livraisons du jour : l'outil répartit les colis entre les livreurs, "
          "choisit l'ordre de passage sur le vrai réseau routier et prépare la feuille de route de chacun.")
 
 deja_calcule = st.session_state.get("resultat") is not None
@@ -163,18 +164,48 @@ if livraisons_avant:
     titre_section1 += (f" · {pluriel(len(livraisons_avant), 'livraison')}, "
                        f"{sum(l['colis'] for l in livraisons_avant)} colis")
 section1 = st.expander(titre_section1, expanded=not deja_calcule)
-col_a, col_b = section1.columns(2, gap="large")
-with col_a.container(border=True):
-    st.markdown("**Vos livraisons**")
-    st.caption("Fichier Excel ou CSV, une ligne par livraison, avec un lien Google Maps ou un point GPS.")
+onglet_fichier, onglet_saisie, onglet_exemple = section1.tabs(["Fichier", "Saisir", "Exemple"])
+
+with onglet_fichier:
+    st.caption("Fichier Excel ou CSV, une ligne par livraison, avec un lien Google Maps (court ou complet) "
+               "ou un point GPS.")
     fichier = st.file_uploader("Fichier des livraisons", type=["xlsx", "xls", "csv"], label_visibility="collapsed")
     st.download_button("Télécharger le modèle Excel", modele_excel(), "modele_livraisons.xlsx")
-with col_b.container(border=True):
-    st.markdown("**Pas de fichier sous la main ?**")
-    st.caption("Essayez avec une journée inventée : des adresses tirées au hasard dans Dakar, "
-               "dont certaines avec un créneau horaire.")
+
+with onglet_saisie:
+    st.caption("Tapez les livraisons, ou collez-les depuis un tableur (Ctrl+V sur la première case). "
+               "Position : le lien Google Maps envoyé par le client, ou «\u00a014.69,\u00a0-17.45\u00a0».")
+    saisie = st.data_editor(
+        pd.DataFrame({"Client": [""] * 3, "Position": [""] * 3, "Colis": [""] * 3, "Créneau": [""] * 3,
+                      "Téléphone": [""] * 3, "Adresse": [""] * 3}),
+        key="saisie", num_rows="dynamic", width="stretch", hide_index=True,
+        column_config={
+            "Client": st.column_config.TextColumn("Client", width=130),
+            "Position": st.column_config.TextColumn("Position", width=190,
+                                                    help="Lien Google Maps ou « latitude, longitude »"),
+            "Colis": st.column_config.TextColumn("Colis", width=70, help="Nombre de colis ; 1 si vide"),
+            "Créneau": st.column_config.TextColumn("Créneau", width=95,
+                                                   help="Par exemple 9h-11h. Vide : toute la journée"),
+            "Téléphone": st.column_config.TextColumn("Téléphone", width=115),
+            "Adresse": st.column_config.TextColumn("Repère", width=152, help="Recopié sur la feuille de route"),
+        })
+    valider_saisie = st.button("Utiliser ces livraisons", type="primary")
+
+with onglet_exemple:
+    st.caption("Une journée inventée : des adresses tirées au hasard dans Dakar, dont certaines avec un "
+               "créneau horaire.")
     nb_exemple = st.slider("Nombre de livraisons", 10, 200, 60, 10)
-    essai = st.button("Essayer avec un exemple", type="secondary" if livraisons_avant else "primary")
+    essai = st.button("Essayer avec cet exemple")
+
+if valider_saisie:
+    with section1:
+        with st.spinner("Lecture des livraisons…"):
+            lecture = lire_tableau(saisie, premiere_ligne=1)
+    st.session_state["lecture"] = lecture
+    if lecture.livraisons:   # un tableau vide ou entièrement faux ne remplace pas la liste en cours
+        st.session_state["livraisons"] = lecture.livraisons
+        st.session_state.pop("resultat", None)
+
 if essai:
     # Journée inventée, toujours la même pour un nombre de livraisons donné : la démonstration se refait à l'identique.
     graine = int(nb_exemple)
@@ -188,18 +219,21 @@ if essai:
              creneau_h=(None if inst_ex.fenetres[i, 1] - inst_ex.fenetres[i, 0] >= journee_min
                         else (debut_h + inst_ex.fenetres[i, 0] / 60, debut_h + inst_ex.fenetres[i, 1] / 60)))
         for i in inst_ex.clients]
+    st.session_state.pop("lecture", None)
     st.session_state.pop("resultat", None)
     st.rerun()
 
 if fichier is not None and st.session_state.get("fichier") != (fichier.name, fichier.size):
-    lecture = lire_livraisons(fichier, fichier.name)
+    with section1:
+        with st.spinner("Lecture du fichier…"):
+            lecture = lire_livraisons(fichier, fichier.name)
     st.session_state["fichier"] = (fichier.name, fichier.size)
     st.session_state["livraisons"] = lecture.livraisons
     st.session_state["lecture"] = lecture
     st.session_state.pop("resultat", None)
 
 lecture = st.session_state.get("lecture")
-if lecture is not None and fichier is not None:
+if lecture is not None:
     for e in lecture.erreurs:
         section1.error(e)
     for a in lecture.avertissements:
@@ -218,7 +252,7 @@ nb_creneaux = int((apercu["Créneau"] != "journée").sum())
 section1.write(f"**{pluriel(len(livraisons), 'livraison')}**, {int(apercu['Colis'].sum())} colis, "
                f"{nb_creneaux} avec un créneau.")
 section1.dataframe(apercu.drop(columns=[c for c in ("Adresse", "Téléphone") if (apercu[c] == "").all()]),
-                   width="stretch", hide_index=True, height=220)
+                   width="stretch", hide_index=True, height=min(220, 38 + 35 * len(livraisons)))
 
 hors_journee = [l for l in livraisons if l["creneau_h"] and (l["creneau_h"][1] <= debut_h or l["creneau_h"][0] >= fin_h)]
 if hors_journee:

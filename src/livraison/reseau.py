@@ -5,9 +5,10 @@ Dijkstra le meilleur trajet entre chaque paire de lieux à visiter. Le résultat
 (matrice de distances ou de temps) alimente ensuite les algorithmes de
 tournées.
 
-Les vitesses par type de route sont des HYPOTHÈSES pour Dakar, à calibrer
-avec de vraies traces GPS de livreurs. Elles sont regroupées dans VITESSES et
-FACTEUR_TRAFIC pour être faciles à ajuster.
+Les temps de trajet en voiture sont calibrés sur les temps habituels de Google
+Maps (32 trajets, heure creuse et heure de pointe ; dossier calibrage/). Ceux de
+la moto restent une hypothèse dérivée de la voiture. Tout est regroupé dans
+VITESSES et FACTEUR_TRAFIC ; la vraie référence serait des traces GPS de livreurs.
 """
 
 from __future__ import annotations
@@ -24,8 +25,8 @@ from scipy.spatial import cKDTree
 # Emprise : Dakar, Pikine, Guédiawaye et Rufisque (lon_min, lat_min, lon_max, lat_max)
 EMPRISE_DAKAR = (-17.55, 14.64, -17.20, 14.83)
 
-# Vitesses moyennes hors pointe (km/h), en ville, par type de route OSM.
-# Hypothèses de départ, à calibrer.
+# Vitesses de base (km/h) par type de route OSM. Les temps réels s'en déduisent
+# par les facteurs calibrés de FACTEUR_TRAFIC ci-dessous.
 VITESSES = {
     "moto": {
         "motorway": 70, "motorway_link": 40, "trunk": 45, "trunk_link": 30,
@@ -48,20 +49,34 @@ VITESSE_DEFAUT = 15
 # un détour par les rues de quartier peut alors devenir plus rapide. Un
 # facteur unique ne changerait que l'échelle des temps, jamais les tournées.
 # La moto se faufile : elle subit moins les embouteillages que la voiture.
-# Hypothèses à calibrer avec des traces GPS.
 _GRANDS_AXES = ("trunk", "trunk_link", "primary", "primary_link")
 _AXES_MOYENS = ("secondary", "secondary_link", "tertiary", "tertiary_link")
 _AUTOROUTE = ("motorway", "motorway_link")
+#
+# CALIBRAGE (décembre 2026, dossier calibrage/) : les facteurs « voiture » sont
+# ajustés sur les temps « habituels » de Google Maps pour 32 trajets dans
+# l'agglomération (2 à 30 km), un mardi à 14 h (creuse) et à 18 h 30 (pointe).
+# Validation croisée en 4 plis : erreur relative médiane 9 % en creuse, 15 % en
+# pointe. Le facteur « defaut » (rues de quartier) absorbe aussi les arrêts aux
+# carrefours, d'où sa valeur élevée.
+# Moto : Google ne donne pas de temps pour les deux-roues à Dakar. HYPOTHÈSE :
+# hors pointe, mêmes facteurs que la voiture (la moto garde ses vitesses de base
+# un peu plus élevées) ; en pointe, la moto ne subit que 45 % du ralentissement
+# supplémentaire de la voiture, parce qu'elle remonte les files.
+_CAL_VOITURE_CREUSE = {"autoroute": 1.51, "grands_axes": 1.09, "axes_moyens": 1.53, "defaut": 3.06}
+_CAL_VOITURE_POINTE = {"autoroute": 5.20, "grands_axes": 1.35, "axes_moyens": 1.60, "defaut": 3.06}
+_PART_POINTE_MOTO = 0.45
 FACTEUR_TRAFIC = {
     "moto": {
-        "nuit": {"defaut": 0.8},
-        "creuse": {"defaut": 1.0},
-        "pointe": {"autoroute": 1.2, "grands_axes": 1.8, "axes_moyens": 1.4, "defaut": 1.1},
+        "nuit": {k: round(0.8 * v, 2) for k, v in _CAL_VOITURE_CREUSE.items()},
+        "creuse": dict(_CAL_VOITURE_CREUSE),
+        "pointe": {k: round(v + _PART_POINTE_MOTO * (_CAL_VOITURE_POINTE[k] - v), 2)
+                   for k, v in _CAL_VOITURE_CREUSE.items()},
     },
     "voiture": {
-        "nuit": {"defaut": 0.8},
-        "creuse": {"defaut": 1.0},
-        "pointe": {"autoroute": 1.4, "grands_axes": 2.8, "axes_moyens": 2.0, "defaut": 1.3},
+        "nuit": {k: round(0.8 * v, 2) for k, v in _CAL_VOITURE_CREUSE.items()},
+        "creuse": dict(_CAL_VOITURE_CREUSE),
+        "pointe": dict(_CAL_VOITURE_POINTE),
     },
 }
 

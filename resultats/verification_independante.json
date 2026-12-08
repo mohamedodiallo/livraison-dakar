@@ -12,34 +12,34 @@
   "detail": [
    {
     "graine": 0,
-    "zones": 1212.7966311,
-    "zones_2opt": 1195.1632100228574,
-    "rr": 1025.5421348142854,
-    "liv_zones": 5,
-    "liv_rr": 4,
+    "zones": 1870.0842578293798,
+    "zones_2opt": 1837.904032345333,
+    "rr": 1640.9791312897144,
+    "liv_zones": 7,
+    "liv_rr": 6,
     "calcul_s": 15.0
    },
    {
     "graine": 1,
-    "zones": 1233.113114497142,
-    "zones_2opt": 1193.570077094285,
-    "rr": 1022.9388346714286,
-    "liv_zones": 5,
-    "liv_rr": 4,
+    "zones": 1849.0700871255717,
+    "zones_2opt": 1808.2375383578576,
+    "rr": 1636.5937114179044,
+    "liv_zones": 6,
+    "liv_rr": 5,
     "calcul_s": 15.0
    },
    {
     "graine": 2,
-    "zones": 1196.978225882858,
-    "zones_2opt": 1172.590230134286,
-    "rr": 1010.0336199028576,
-    "liv_zones": 5,
-    "liv_rr": 4,
+    "zones": 1806.3945181671909,
+    "zones_2opt": 1757.748107705382,
+    "rr": 1542.927797378285,
+    "liv_zones": 6,
+    "liv_rr": 5,
     "calcul_s": 15.0
    }
   ],
-  "gain_vs_zones": 16.03,
-  "gain_vs_zones_2opt": 14.12
+  "gain_vs_zones": 12.78,
+  "gain_vs_zones_2opt": 10.81
  },
  "creneaux_120_70": {
   "detail": [
@@ -47,70 +47,70 @@
     "graine": 0,
     "calcul_s": 20.2,
     "zones_faisable": true,
-    "zones_travail": 5252,
-    "zones_attente": 2829,
-    "zones_livreurs": 17,
+    "zones_travail": 6466,
+    "zones_attente": 2967,
+    "zones_livreurs": 19,
     "dispatcher_faisable": true,
-    "dispatcher_travail": 2021,
+    "dispatcher_travail": 3351,
     "dispatcher_attente": 0,
-    "dispatcher_livreurs": 7,
+    "dispatcher_livreurs": 12,
     "rr_faisable": true,
-    "rr_travail": 1604,
+    "rr_travail": 2321,
     "rr_attente": 0,
-    "rr_livreurs": 5
+    "rr_livreurs": 6
    },
    {
     "graine": 1,
-    "calcul_s": 20.1,
+    "calcul_s": 20.2,
     "zones_faisable": true,
-    "zones_travail": 4229,
-    "zones_attente": 1758,
-    "zones_livreurs": 14,
+    "zones_travail": 5789,
+    "zones_attente": 2350,
+    "zones_livreurs": 15,
     "dispatcher_faisable": true,
-    "dispatcher_travail": 2012,
+    "dispatcher_travail": 3334,
     "dispatcher_attente": 0,
-    "dispatcher_livreurs": 7,
+    "dispatcher_livreurs": 9,
     "rr_faisable": true,
-    "rr_travail": 1595,
+    "rr_travail": 2313,
     "rr_attente": 0,
     "rr_livreurs": 6
    },
    {
     "graine": 2,
-    "calcul_s": 20.1,
+    "calcul_s": 20.2,
     "zones_faisable": true,
-    "zones_travail": 4160,
-    "zones_attente": 1971,
-    "zones_livreurs": 14,
+    "zones_travail": 5224,
+    "zones_attente": 2060,
+    "zones_livreurs": 15,
     "dispatcher_faisable": true,
-    "dispatcher_travail": 1982,
+    "dispatcher_travail": 3280,
     "dispatcher_attente": 0,
-    "dispatcher_livreurs": 8,
+    "dispatcher_livreurs": 10,
     "rr_faisable": true,
-    "rr_travail": 1537,
+    "rr_travail": 2261,
     "rr_attente": 0,
-    "rr_livreurs": 4
+    "rr_livreurs": 6
    }
   ],
-  "gain_vs_zones": 64.93,
-  "gain_vs_dispatcher": 21.27
+  "gain_vs_zones": 60.29,
+  "gain_vs_dispatcher": 30.81
  },
  "X-n101-k25": {
   "rr_gaps": [
-   1.65,
-   0.27,
-   0.23
+   0.23,
+   1.13,
+   0.22
   ],
-  "rr_moy": 0.72,
+  "rr_moy": 0.53,
   "ortools": 5.68,
   "ortools_ok": true
  },
  "RC208": {
   "rr": [
    [
-    0.45,
+    0.15,
     true,
-    5
+    4
    ],
    [
     0.45,

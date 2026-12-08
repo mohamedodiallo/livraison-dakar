@@ -1,91 +1,91 @@
 clients,periode,graine,methode,temps_trajet_min,tournees,livreurs,gain_vs_zones_pct,calcul_s,realisable
-30,creuse,0,Plus proche voisin,335.5,4,2,-11.7,0.0,True
-30,creuse,0,Par zones (balayage),300.5,4,2,0.0,0.0,True
-30,creuse,0,Clarke-Wright,286.5,4,1,4.7,0.0,True
-30,creuse,0,Ruine-reconstruction,275.7,4,1,8.2,15.0,True
-30,creuse,0,OR-Tools,275.7,4,1,8.2,15.0,True
-30,creuse,1,Plus proche voisin,323.0,4,2,-12.9,0.0,True
-30,creuse,1,Par zones (balayage),286.1,4,1,0.0,0.0,True
-30,creuse,1,Clarke-Wright,284.1,4,1,0.7,0.0,True
-30,creuse,1,Ruine-reconstruction,263.8,4,1,7.8,15.0,True
-30,creuse,1,OR-Tools,263.8,4,1,7.8,15.0,True
-30,creuse,2,Plus proche voisin,296.6,3,1,-7.7,0.0,True
-30,creuse,2,Par zones (balayage),275.4,3,1,0.0,0.0,True
-30,creuse,2,Clarke-Wright,265.4,4,1,3.6,0.0,True
-30,creuse,2,Ruine-reconstruction,245.8,3,1,10.8,15.0,True
-30,creuse,2,OR-Tools,246.2,3,1,10.6,15.0,True
-30,pointe,0,Plus proche voisin,484.9,4,2,-22.6,0.0,True
-30,pointe,0,Par zones (balayage),395.5,4,2,0.0,0.0,True
-30,pointe,0,Clarke-Wright,391.9,4,2,0.9,0.0,True
-30,pointe,0,Ruine-reconstruction,367.5,4,2,7.1,15.0,True
-30,pointe,0,OR-Tools,367.5,4,2,7.1,15.0,True
-30,pointe,1,Plus proche voisin,453.3,4,2,-19.7,0.0,True
-30,pointe,1,Par zones (balayage),378.6,4,2,0.0,0.0,True
-30,pointe,1,Clarke-Wright,379.0,4,2,-0.1,0.0,True
-30,pointe,1,Ruine-reconstruction,350.7,4,2,7.4,15.0,True
-30,pointe,1,OR-Tools,350.7,4,2,7.4,15.0,True
-30,pointe,2,Plus proche voisin,423.0,3,2,-11.7,0.0,True
-30,pointe,2,Par zones (balayage),378.6,3,2,0.0,0.0,True
-30,pointe,2,Clarke-Wright,357.9,3,2,5.5,0.0,True
-30,pointe,2,Ruine-reconstruction,339.3,3,2,10.4,15.0,True
-30,pointe,2,OR-Tools,339.3,3,2,10.4,15.0,True
-60,creuse,0,Plus proche voisin,503.9,6,2,-0.7,0.0,True
-60,creuse,0,Par zones (balayage),500.5,6,2,0.0,0.0,True
-60,creuse,0,Clarke-Wright,492.4,7,2,1.6,0.0,True
-60,creuse,0,Ruine-reconstruction,444.7,6,2,11.2,15.0,True
-60,creuse,0,OR-Tools,450.5,6,2,10.0,15.0,True
-60,creuse,1,Plus proche voisin,537.6,7,2,-8.9,0.0,True
-60,creuse,1,Par zones (balayage),493.9,7,2,0.0,0.0,True
-60,creuse,1,Clarke-Wright,470.2,7,2,4.8,0.2,True
-60,creuse,1,Ruine-reconstruction,451.2,7,2,8.6,15.0,True
-60,creuse,1,OR-Tools,450.2,7,2,8.8,15.0,True
-60,creuse,2,Plus proche voisin,497.6,6,2,-5.0,0.0,True
-60,creuse,2,Par zones (balayage),473.9,7,2,0.0,0.0,True
-60,creuse,2,Clarke-Wright,458.0,7,2,3.3,0.0,True
-60,creuse,2,Ruine-reconstruction,425.2,6,2,10.3,15.0,True
-60,creuse,2,OR-Tools,429.1,6,2,9.5,15.0,True
-60,pointe,0,Plus proche voisin,666.3,6,3,1.3,0.0,True
-60,pointe,0,Par zones (balayage),674.8,6,3,0.0,0.0,True
-60,pointe,0,Clarke-Wright,613.5,6,3,9.1,0.0,True
-60,pointe,0,Ruine-reconstruction,582.8,6,3,13.6,15.0,True
-60,pointe,0,OR-Tools,591.4,6,2,12.4,15.0,True
-60,pointe,1,Plus proche voisin,794.9,7,3,-21.3,0.0,True
-60,pointe,1,Par zones (balayage),655.5,7,3,0.0,0.0,True
-60,pointe,1,Clarke-Wright,627.8,7,3,4.2,0.0,True
-60,pointe,1,Ruine-reconstruction,603.6,7,3,7.9,15.0,True
-60,pointe,1,OR-Tools,616.0,7,3,6.0,15.0,True
-60,pointe,2,Plus proche voisin,699.3,6,3,-10.3,0.0,True
-60,pointe,2,Par zones (balayage),634.0,7,3,0.0,0.0,True
-60,pointe,2,Clarke-Wright,596.5,7,2,5.9,0.0,True
-60,pointe,2,Ruine-reconstruction,568.4,6,2,10.3,15.0,True
-60,pointe,2,OR-Tools,569.9,6,2,10.1,15.0,True
-120,creuse,0,Plus proche voisin,910.7,13,4,0.6,0.0,True
-120,creuse,0,Par zones (balayage),916.6,13,4,0.0,0.0,True
-120,creuse,0,Clarke-Wright,826.3,13,4,9.9,0.0,True
-120,creuse,0,Ruine-reconstruction,778.2,13,4,15.1,15.0,True
-120,creuse,0,OR-Tools,808.0,13,4,11.8,15.0,True
-120,creuse,1,Plus proche voisin,921.7,14,4,-0.1,0.0,True
-120,creuse,1,Par zones (balayage),920.6,14,4,0.0,0.0,True
-120,creuse,1,Clarke-Wright,834.1,15,4,9.4,0.0,True
-120,creuse,1,Ruine-reconstruction,778.7,14,4,15.4,15.0,True
-120,creuse,1,OR-Tools,814.5,14,4,11.5,15.0,True
-120,creuse,2,Plus proche voisin,888.6,13,4,1.0,0.0,True
-120,creuse,2,Par zones (balayage),897.9,13,4,0.0,0.0,True
-120,creuse,2,Clarke-Wright,806.2,13,4,10.2,0.0,True
-120,creuse,2,Ruine-reconstruction,758.8,13,4,15.5,15.0,True
-120,creuse,2,OR-Tools,788.9,13,4,12.1,15.0,True
-120,pointe,0,Plus proche voisin,1211.2,13,5,0.1,0.0,True
-120,pointe,0,Par zones (balayage),1212.8,13,5,0.0,0.0,True
-120,pointe,0,Clarke-Wright,1102.5,13,4,9.1,0.0,True
-120,pointe,0,Ruine-reconstruction,1021.6,13,4,15.8,15.0,True
-120,pointe,0,OR-Tools,1078.0,13,4,11.1,15.0,True
-120,pointe,1,Plus proche voisin,1224.9,14,5,0.7,0.0,True
-120,pointe,1,Par zones (balayage),1233.1,14,5,0.0,0.0,True
-120,pointe,1,Clarke-Wright,1118.7,15,5,9.3,0.0,True
-120,pointe,1,Ruine-reconstruction,1022.9,14,4,17.0,15.0,True
-120,pointe,1,OR-Tools,1066.4,14,4,13.5,15.0,True
-120,pointe,2,Plus proche voisin,1178.8,13,4,1.5,0.0,True
-120,pointe,2,Par zones (balayage),1197.0,13,5,0.0,0.0,True
-120,pointe,2,Clarke-Wright,1051.4,13,4,12.2,0.0,True
-120,pointe,2,Ruine-reconstruction,1009.0,13,4,15.7,15.0,True
-120,pointe,2,OR-Tools,1071.6,13,4,10.5,15.0,True
+30,creuse,0,Plus proche voisin,584.5,4,2,-13.5,0.0,True
+30,creuse,0,Par zones (balayage),515.1,4,2,0.0,0.0,True
+30,creuse,0,Clarke-Wright,494.2,4,2,4.1,0.0,True
+30,creuse,0,Ruine-reconstruction,474.7,4,2,7.8,20.0,True
+30,creuse,0,OR-Tools,474.7,4,2,7.8,20.0,True
+30,creuse,1,Plus proche voisin,555.6,4,2,-8.1,0.0,True
+30,creuse,1,Par zones (balayage),513.8,4,2,0.0,0.0,True
+30,creuse,1,Clarke-Wright,496.5,4,2,3.4,0.0,True
+30,creuse,1,Ruine-reconstruction,461.5,4,2,10.2,20.0,True
+30,creuse,1,OR-Tools,461.5,4,2,10.2,20.0,True
+30,creuse,2,Plus proche voisin,452.7,3,2,3.1,0.0,True
+30,creuse,2,Par zones (balayage),467.3,3,2,0.0,0.0,True
+30,creuse,2,Clarke-Wright,429.3,4,2,8.1,0.0,True
+30,creuse,2,Ruine-reconstruction,407.6,3,2,12.8,20.0,True
+30,creuse,2,OR-Tools,407.6,3,2,12.8,20.0,True
+30,pointe,0,Plus proche voisin,646.7,4,2,-11.8,0.0,True
+30,pointe,0,Par zones (balayage),578.4,4,2,0.0,0.0,True
+30,pointe,0,Clarke-Wright,539.8,4,2,6.7,0.0,True
+30,pointe,0,Ruine-reconstruction,534.2,4,2,7.6,20.0,True
+30,pointe,0,OR-Tools,534.3,4,2,7.6,20.0,True
+30,pointe,1,Plus proche voisin,636.3,4,2,-7.9,0.0,True
+30,pointe,1,Par zones (balayage),589.9,4,2,0.0,0.0,True
+30,pointe,1,Clarke-Wright,550.0,4,2,6.8,0.0,True
+30,pointe,1,Ruine-reconstruction,522.7,4,2,11.4,20.0,True
+30,pointe,1,OR-Tools,523.9,4,2,11.2,20.0,True
+30,pointe,2,Plus proche voisin,503.1,3,2,2.2,0.0,True
+30,pointe,2,Par zones (balayage),514.5,3,2,0.0,0.0,True
+30,pointe,2,Clarke-Wright,480.8,3,2,6.5,0.0,True
+30,pointe,2,Ruine-reconstruction,445.6,3,2,13.4,20.0,True
+30,pointe,2,OR-Tools,445.6,3,2,13.4,20.0,True
+60,creuse,0,Plus proche voisin,935.1,6,3,-4.0,0.0,True
+60,creuse,0,Par zones (balayage),899.3,6,3,0.0,0.0,True
+60,creuse,0,Clarke-Wright,837.7,7,3,6.9,0.0,True
+60,creuse,0,Ruine-reconstruction,807.7,6,3,10.2,20.0,True
+60,creuse,0,OR-Tools,810.4,6,3,9.9,20.0,True
+60,creuse,1,Plus proche voisin,957.1,7,3,-8.7,0.0,True
+60,creuse,1,Par zones (balayage),880.2,7,3,0.0,0.0,True
+60,creuse,1,Clarke-Wright,832.0,8,3,5.5,0.0,True
+60,creuse,1,Ruine-reconstruction,781.3,7,3,11.2,20.0,True
+60,creuse,1,OR-Tools,783.9,7,3,10.9,20.0,True
+60,creuse,2,Plus proche voisin,852.1,6,3,1.7,0.0,True
+60,creuse,2,Par zones (balayage),866.4,7,3,0.0,0.0,True
+60,creuse,2,Clarke-Wright,803.0,7,3,7.3,0.0,True
+60,creuse,2,Ruine-reconstruction,763.6,6,3,11.9,20.0,True
+60,creuse,2,OR-Tools,774.4,6,3,10.6,20.0,True
+60,pointe,0,Plus proche voisin,1007.5,6,3,-0.6,0.0,True
+60,pointe,0,Par zones (balayage),1001.8,6,4,0.0,0.0,True
+60,pointe,0,Clarke-Wright,936.6,6,3,6.5,0.0,True
+60,pointe,0,Ruine-reconstruction,912.0,6,3,9.0,20.0,True
+60,pointe,0,OR-Tools,934.5,6,3,6.7,20.0,True
+60,pointe,1,Plus proche voisin,1058.1,7,3,-6.1,0.0,True
+60,pointe,1,Par zones (balayage),997.4,7,3,0.0,0.0,True
+60,pointe,1,Clarke-Wright,941.2,7,3,5.6,0.0,True
+60,pointe,1,Ruine-reconstruction,888.3,7,3,10.9,20.0,True
+60,pointe,1,OR-Tools,892.1,7,3,10.6,20.0,True
+60,pointe,2,Plus proche voisin,1013.6,6,3,-3.8,0.0,True
+60,pointe,2,Par zones (balayage),976.4,7,3,0.0,0.0,True
+60,pointe,2,Clarke-Wright,901.4,6,3,7.7,0.0,True
+60,pointe,2,Ruine-reconstruction,856.7,6,3,12.3,20.0,True
+60,pointe,2,OR-Tools,873.4,6,3,10.6,20.0,True
+120,creuse,0,Plus proche voisin,1706.6,13,6,-2.9,0.0,True
+120,creuse,0,Par zones (balayage),1657.8,13,6,0.0,0.0,True
+120,creuse,0,Clarke-Wright,1471.0,13,5,11.3,0.0,True
+120,creuse,0,Ruine-reconstruction,1409.8,13,5,15.0,20.0,True
+120,creuse,0,OR-Tools,1451.9,13,5,12.4,20.0,True
+120,creuse,1,Plus proche voisin,1663.0,14,6,-1.3,0.0,True
+120,creuse,1,Par zones (balayage),1641.5,14,6,0.0,0.0,True
+120,creuse,1,Clarke-Wright,1498.0,14,5,8.7,0.0,True
+120,creuse,1,Ruine-reconstruction,1405.8,14,5,14.4,20.0,True
+120,creuse,1,OR-Tools,1450.2,14,5,11.7,20.0,True
+120,creuse,2,Plus proche voisin,1605.4,13,6,-1.0,0.0,True
+120,creuse,2,Par zones (balayage),1589.9,13,5,0.0,0.0,True
+120,creuse,2,Clarke-Wright,1419.5,13,5,10.7,0.0,True
+120,creuse,2,Ruine-reconstruction,1359.4,13,5,14.5,20.0,True
+120,creuse,2,OR-Tools,1390.3,13,5,12.6,20.0,True
+120,pointe,0,Plus proche voisin,1937.8,13,6,-3.6,0.0,True
+120,pointe,0,Par zones (balayage),1870.1,13,7,0.0,0.0,True
+120,pointe,0,Clarke-Wright,1700.0,13,6,9.1,0.2,True
+120,pointe,0,Ruine-reconstruction,1637.5,13,6,12.4,20.0,True
+120,pointe,0,OR-Tools,1715.1,13,6,8.3,20.0,True
+120,pointe,1,Plus proche voisin,1935.2,14,6,-4.7,0.0,True
+120,pointe,1,Par zones (balayage),1849.1,14,6,0.0,0.0,True
+120,pointe,1,Clarke-Wright,1719.5,14,6,7.0,0.0,True
+120,pointe,1,Ruine-reconstruction,1626.0,14,6,12.1,20.0,True
+120,pointe,1,OR-Tools,1690.3,14,6,8.6,20.0,True
+120,pointe,2,Plus proche voisin,1835.2,13,6,-1.6,0.0,True
+120,pointe,2,Par zones (balayage),1806.4,13,6,0.0,0.0,True
+120,pointe,2,Clarke-Wright,1595.5,13,5,11.7,0.0,True
+120,pointe,2,Ruine-reconstruction,1545.0,13,5,14.5,20.0,True
+120,pointe,2,OR-Tools,1617.6,13,5,10.5,20.0,True

@@ -4,21 +4,21 @@
 
 | Véhicule | Journée | Planifié sans le trafic | Planifié avec le trafic | Gain |
 |---|---|---:|---:|---:|
-| moto | 0 | 592 min | 583 min | 1.6 % |
-| moto | 1 | 605 min | 604 min | 0.3 % |
-| moto | 2 | 573 min | 568 min | 0.8 % |
-| **moto** | **moyenne** | | | **0.9 %** |
-| voiture | 0 | 846 min | 818 min | 3.3 % |
-| voiture | 1 | 870 min | 856 min | 1.5 % |
-| voiture | 2 | 823 min | 813 min | 1.2 % |
-| **voiture** | **moyenne** | | | **2.0 %** |
+| moto | 0 | 922 min | 912 min | 1.1 % |
+| moto | 1 | 894 min | 888 min | 0.6 % |
+| moto | 2 | 879 min | 856 min | 2.6 % |
+| **moto** | **moyenne** | | | **1.4 %** |
+| voiture | 0 | 1150 min | 1111 min | 3.4 % |
+| voiture | 1 | 1099 min | 1086 min | 1.2 % |
+| voiture | 2 | 1080 min | 1038 min | 3.9 % |
+| **voiture** | **moyenne** | | | **2.8 %** |
 
 ## 2. Emplacement du dépôt (60 livraisons, moto, heure creuse)
 
 | Dépôt | Temps total moyen | Écart au meilleur |
 |---|---:|---:|
-| Hann Equip | 388 min | +0.0 % |
-| Grand Yoff | 395 min | +1.9 % |
-| Parcelles Assainies | 410 min | +5.7 % |
-| Keur Massar | 435 min | +12.2 % |
-| Dakar-Plateau | 440 min | +13.5 % |
+| Hann Equip | 720 min | +0.0 % |
+| Grand Yoff | 727 min | +0.9 % |
+| Parcelles Assainies | 745 min | +3.5 % |
+| Keur Massar | 767 min | +6.5 % |
+| Dakar-Plateau | 784 min | +8.9 % |

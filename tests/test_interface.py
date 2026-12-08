@@ -48,6 +48,7 @@ def test_rien_a_regler():
     pts = a_regler(inst, programme, ["M"], np.zeros(3), [], [], 9.0, 600.0)
     assert pts == []
     assert "Rien à régler" in html_points(pts)
+    assert "yo-compte" not in html_points(pts)          # pas de compteur « 0 » en rouge
 
 
 def test_frise_echappe_les_noms_et_place_les_tournees():
@@ -56,4 +57,13 @@ def test_frise_echappe_les_noms_et_place_les_tournees():
     html = html_frise(inst, programme, ["<script>x</script>"], ["1 tournée"], 9.0, 600.0)
     assert "<script>" not in html
     assert "left:10.00%;width:20.00%" in html          # 60/600 et 120/600
-    assert html.count("#F3C943") >= 2                    # case du client avec créneau + légende
+    assert html.count("#F4C21B") >= 2                    # case du client avec créneau + légende
+
+
+def test_arrets_echappes_et_creneau_signale():
+    from livraison.interface import html_arrets
+    html = html_arrets([dict(heure="09:12", nom="<b>Awa</b>", telephone="77 000 00 01", colis=2,
+                             creneau="09:00-11:00", adresse="Point E & rue 3"),
+                        dict(heure="09:30", nom="Moussa", telephone="", colis=1, creneau="", adresse="")])
+    assert "<b>Awa</b>" not in html and "&lt;b&gt;Awa&lt;/b&gt;" in html
+    assert html.count('class="yo-cren"') == 1 and "Point E &amp; rue 3" in html

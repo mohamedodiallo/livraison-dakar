@@ -48,7 +48,7 @@ STYLE = """
 .yo-frise-tete{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;padding-bottom:8px;border-bottom:3px solid #171717}
 .yo-legende{display:flex;gap:14px;font-size:13px;color:#4E4D46}
 .yo-legende span{display:flex;align-items:center;gap:6px}
-.yo-ligne{display:grid;grid-template-columns:190px minmax(0,1fr) 92px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #D9D0BC}
+.yo-ligne{display:grid;grid-template-columns:228px minmax(0,1fr) 92px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #D9D0BC}
 .yo-nom{font-family:'Archivo',sans-serif;font-stretch:112%;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;color:#171717}
 .yo-nom i{width:11px;height:11px;display:inline-block;flex:none}
 .yo-resume{font-size:13px;color:#4E4D46;margin-top:3px}
@@ -61,7 +61,7 @@ STYLE = """
 .yo-retour b{display:block;font-size:17px;color:#171717}
 .yo-chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#D9D0BC;border-top:3px solid #171717;margin-bottom:22px}
 .yo-chiffres>div{background:#F8F4EA;padding:14px 16px}
-.yo-lab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#4E4D46;display:block}
+.yo-lab{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:#4E4D46;display:block;white-space:nowrap}
 .yo-val{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:#171717;white-space:nowrap;display:block}
 .yo-barre{color:#6E6A5E;text-decoration:line-through;text-decoration-thickness:2px}
 .yo-large{grid-column:span 2;display:flex;align-items:center;gap:16px}

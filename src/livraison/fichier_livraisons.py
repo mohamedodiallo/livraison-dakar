@@ -18,8 +18,10 @@ from __future__ import annotations
 import io
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, time
+from urllib.parse import unquote
 
 import pandas as pd
 
@@ -73,9 +75,9 @@ _MOTIFS_GPS = [
 
 
 def extraire_gps(texte) -> tuple[float, float] | None:
-    """(lat, lon) depuis un lien Google Maps ou un texte ; None si introuvable.
-    Les liens courts (maps.app.goo.gl/...) ne contiennent pas la position :
-    il faut ouvrir le lien et copier l'adresse complète."""
+    """(lat, lon) depuis un lien Google Maps complet ou un texte ; None si introuvable.
+    Ne lit pas les liens courts (maps.app.goo.gl/...), qui ne contiennent pas
+    la position : voir `trouver_lien_court` et `resoudre_lien_court`."""
     if texte is None or (isinstance(texte, float) and pd.isna(texte)):
         return None
     texte = str(texte)
@@ -84,6 +86,71 @@ def extraire_gps(texte) -> tuple[float, float] | None:
         if m:
             return float(m.group(1)), float(m.group(2))
     return None
+
+
+# Liens courts produits par le bouton « Partager » de Google Maps.
+_LIEN_COURT = re.compile(r"https?://(?:maps\.app\.goo\.gl|goo\.gl/maps|g\.co/kgs)/[A-Za-z0-9_\-]+")
+
+# Position dans la page d'un lieu Google Maps, quand l'adresse finale n'en contient pas.
+_MOTIFS_PAGE = [
+    r"center=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)",          # aperçu de la carte (balise og:image)
+    r"markers=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)",
+]
+_ETAT_INITIAL = re.compile(r"APP_INITIALIZATION_STATE=\[\[\[-?[\d.]+,(-?\d+\.\d+),(-?\d+\.\d+)\]")  # lon, lat
+
+
+def trouver_lien_court(texte) -> str | None:
+    if texte is None or (isinstance(texte, float) and pd.isna(texte)):
+        return None
+    m = _LIEN_COURT.search(str(texte))
+    return m.group(0) if m else None
+
+
+_DEJA_RESOLUS: dict[str, tuple[float, float]] = {}   # seuls les succès sont gardés : un échec se retente
+
+
+def resoudre_lien_court(url: str, delai_s: float = 8.0) -> tuple[float, float] | None:
+    """Ouvre un lien court Google Maps et lit la position : d'abord dans
+    l'adresse finale après redirection, sinon dans la page. None si le lien
+    est mort, expiré ou injoignable (pas de connexion)."""
+    if url not in _DEJA_RESOLUS:
+        gps = _ouvrir_lien_court(url, delai_s)
+        if gps is None:
+            return None
+        _DEJA_RESOLUS[url] = gps
+    return _DEJA_RESOLUS[url]
+
+
+def _ouvrir_lien_court(url: str, delai_s: float) -> tuple[float, float] | None:
+    import requests
+
+    try:
+        rep = requests.get(url, timeout=delai_s, allow_redirects=True,
+                           headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                                    "Accept-Language": "fr-FR,fr;q=0.9"})
+    except Exception:
+        return None
+    for etape in [*(r.headers.get("Location", "") for r in rep.history), rep.url]:
+        gps = extraire_gps(unquote(etape))
+        if gps:
+            return gps
+    page = rep.text[:2_000_000] if rep.ok else ""
+    for motif in _MOTIFS_PAGE:
+        m = re.search(motif, page)
+        if m:
+            return float(m.group(1)), float(m.group(2))
+    m = _ETAT_INITIAL.search(page)
+    return (float(m.group(2)), float(m.group(1))) if m else None
+
+
+def resoudre_liens_courts(liens, resoudre=resoudre_lien_court) -> dict[str, tuple[float, float] | None]:
+    """Résout plusieurs liens courts en parallèle (8 à la fois)."""
+    liens = list(dict.fromkeys(liens))
+    if not liens:
+        return {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(zip(liens, pool.map(resoudre, liens)))
 
 
 def lire_heure(valeur) -> float | None:
@@ -124,8 +191,9 @@ class Lecture:
     colonnes: dict = field(default_factory=dict)
 
 
-def lire_livraisons(fichier, nom_fichier: str = "") -> Lecture:
-    """Lit un fichier Excel (.xlsx) ou CSV. `fichier` : chemin ou flux binaire."""
+def lire_livraisons(fichier, nom_fichier: str = "", resoudre=resoudre_lien_court) -> Lecture:
+    """Lit un fichier Excel (.xlsx) ou CSV. `fichier` : chemin ou flux binaire.
+    `resoudre` ouvre les liens courts Google Maps (remplaçable dans les tests)."""
     nom = (nom_fichier or str(getattr(fichier, "name", fichier))).lower()
     res = Lecture()
     try:
@@ -140,18 +208,44 @@ def lire_livraisons(fichier, nom_fichier: str = "") -> Lecture:
         res.erreurs.append("Fichier illisible. Ouvrez-le dans Excel et enregistrez-le au format .xlsx "
                            "(ou .csv), puis déposez-le à nouveau.")
         return res
-    df = df.dropna(how="all")
+    return lire_tableau(df, resoudre, res)
+
+
+def lire_tableau(df: pd.DataFrame, resoudre=resoudre_lien_court, res: Lecture | None = None,
+                 premiere_ligne: int = 2) -> Lecture:
+    """Lit un tableau de livraisons déjà chargé (fichier, ou saisie dans l'application).
+    `premiere_ligne` : numéro affiché pour la première ligne (2 dans Excel, sous les en-têtes)."""
+    res = res or Lecture()
+    df = df.reset_index(drop=True).replace(r"^\s*$", None, regex=True).dropna(how="all")
+    if df.empty:
+        res.erreurs.append("Aucune livraison : le tableau est vide.")
+        return res
 
     col = _associer_colonnes(df.columns)
     res.colonnes = col
-    if not (("lat" in col and "lon" in col) or "position" in col):
-        res.erreurs.append("Colonnes de position introuvables : il faut « latitude » et « longitude », "
-                           "ou une colonne « position » / « lien » avec un lien Google Maps.")
+    def cellule_position(ligne):
+        """Texte qui porte la position : la colonne « position » d'abord, sinon toute autre
+        cellule contenant un lien ou des coordonnées (colonne mal nommée, ou case décalée)."""
+        cellules = ([ligne[col["position"]]] if "position" in col else []) + [
+            ligne[c] for c in df.columns if c not in (col.get("position"), col.get("lat"), col.get("lon"))]
+        for v in cellules:
+            if extraire_gps(v) is not None or trouver_lien_court(v):
+                return v
+        return None
+
+    positions = {k: cellule_position(ligne) for k, ligne in df.iterrows()}
+    if not ("lat" in col and "lon" in col) and all(v is None for v in positions.values()):
+        res.erreurs.append("Aucune position trouvée : il faut un lien Google Maps ou des coordonnées "
+                           "(« 14.69, -17.45 ») pour chaque livraison, ou deux colonnes Latitude et Longitude.")
         return res
+
+    # Liens courts : une requête par lien, toutes en parallèle, avant de parcourir les lignes.
+    a_ouvrir = [trouver_lien_court(v) for v in positions.values() if v is not None and extraire_gps(v) is None]
+    courts = resoudre_liens_courts([u for u in a_ouvrir if u], resoudre)
 
     lon_min, lat_min, lon_max, lat_max = EMPRISE_DAKAR
     for k, ligne in df.iterrows():
-        numero = k + 2  # numéro de ligne dans Excel (ligne 1 = en-têtes)
+        numero = k + premiere_ligne
         gps = None
         if "lat" in col and "lon" in col:
             try:
@@ -161,10 +255,18 @@ def lire_livraisons(fichier, nom_fichier: str = "") -> Lecture:
                     gps = None
             except ValueError:
                 gps = None
-        if gps is None and "position" in col:
-            gps = extraire_gps(ligne[col["position"]])
+        if gps is None and positions[k] is not None:
+            gps = extraire_gps(positions[k])
+            court = trouver_lien_court(positions[k]) if gps is None else None
+            if court:
+                gps = courts.get(court)
+                if gps is None:
+                    res.erreurs.append(f"Ligne {numero} : le lien {court} n'a pas pu être ouvert (lien expiré, "
+                                       "ou pas de connexion). Ouvrez-le dans Google Maps et copiez l'adresse "
+                                       "complète de la page, ou les coordonnées.")
+                    continue
         if gps is None:
-            res.erreurs.append(f"Ligne {numero} : position introuvable (lien court ou cellule vide ?)")
+            res.erreurs.append(f"Ligne {numero} : position introuvable (cellule vide ou texte sans coordonnées)")
             continue
         lat, lon = gps
         if not (lat_min <= lat <= lat_max and lon_min <= lon <= lon_max):
@@ -225,7 +327,7 @@ def modele_excel() -> bytes:
                          "Comment la remplir": [
                              "Nom du client",
                              "Numéro à appeler à l'arrivée",
-                             "Lien Google Maps complet (contenant les coordonnées) ou « latitude, longitude ». "
+                             "Lien Google Maps (bouton « Partager », lien court accepté) ou « latitude, longitude ». "
                              "On peut aussi mettre deux colonnes Latitude et Longitude.",
                              "Nombre de colis à livrer",
                              "Plage horaire voulue par le client, ex. 9h-11h. Vide = toute la journée.",

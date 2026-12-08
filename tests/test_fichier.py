@@ -80,3 +80,16 @@ def test_journee_reelle_de_bout_en_bout():
             for c, h in t["arrets"]:
                 a, b = inst.fenetres[c]
                 assert a - 1e-6 <= h <= b + 1e-6          # chaque client servi dans son créneau
+
+
+def test_fichier_abime_donne_un_message_clair():
+    import io
+    from livraison.fichier_livraisons import lire_livraisons
+    res = lire_livraisons(io.BytesIO(b"pas un classeur \x00\x01"), "abime.xlsx")
+    assert not res.livraisons and res.erreurs and "illisible" in res.erreurs[0]
+
+
+def test_creneau_hors_des_24_heures_ignore():
+    from livraison.fichier_livraisons import lire_creneau
+    assert lire_creneau("25h-26h") is None
+    assert lire_creneau("22h-24h") == (22.0, 24.0)

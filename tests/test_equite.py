@@ -116,3 +116,28 @@ def test_journee_dakar_equilibree_sans_changer_le_total():
     assert len(equi) == len(glouton)
     assert sum(l.travail for l in equi) == pytest.approx(sum(l.travail for l in glouton))
     assert max(l.travail for l in equi) <= max(l.travail for l in glouton) + 1e-6
+
+
+@pytest.mark.skipif(not (Path(__file__).parent.parent / "data" / "reseau_dakar.npz").exists(),
+                    reason="réseau de Dakar absent")
+@pytest.mark.parametrize("part_creneaux", [0.0, 0.3])
+def test_livreurs_en_plus_raccourcissent_les_journees(part_creneaux):
+    from livraison.dakar import DonneesDakar, generer_journee
+    from livraison.equite import verifier_affectation
+    from livraison.planning import affecter_livreurs
+    from livraison.solveurs.constructifs import clarke_wright
+    from livraison.solveurs.recherche_locale import ruine_reconstruction
+
+    d = DonneesDakar.charger(Path(__file__).parent.parent / "data" / "reseau_dakar.npz")
+    inst = generer_journee(d, 40, "Hann Maristes", capacite=10, part_creneaux=part_creneaux, graine=5)
+    sol = ruine_reconstruction(inst, clarke_wright(inst), duree=2.0, graine=0)
+    mini = affecter_livreurs(inst, sol)
+    plus = affecter_livreurs(inst, sol, nb_livreurs=len(mini) + 2)
+    assert not verifier_affectation(inst, plus, sol, 480, 5, 10)
+    assert len(mini) <= len(plus) <= min(len(mini) + 2, len(sol))
+    assert sum(l.travail for l in plus) == pytest.approx(sum(l.travail for l in mini))
+    assert max(l.travail for l in plus) <= max(l.travail for l in mini) + 1e-6
+    # moins de livreurs que nécessaire : on garde le minimum (l'interface le signale)
+    assert len(affecter_livreurs(inst, sol, nb_livreurs=1)) == len(mini)
+    # plus de livreurs que de tournées : un livreur par tournée au plus
+    assert len(affecter_livreurs(inst, sol, nb_livreurs=len(sol) + 5)) <= len(sol)

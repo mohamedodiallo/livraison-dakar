@@ -30,7 +30,7 @@ from livraison.solveurs.recherche_locale import ruine_reconstruction  # noqa: E4
 
 RESEAU = RACINE / "data" / "reseau_dakar.npz"
 
-st.set_page_config(page_title="Yoon · tournées de livraison à Dakar", page_icon="🛵", layout="wide")
+st.set_page_config(page_title="Waajal · tournées de livraison à Dakar", page_icon="🛵", layout="wide")
 
 # Retouches : textes du dépôt de fichier en français, boutons sur une ligne, action
 # principale en jaune (comme dans la maquette), styles de l'écran « Aujourd'hui ».
@@ -182,7 +182,7 @@ if hors_journee:
 # ---------------------------------------------------------------------------
 st.subheader("2. Calcul des tournées")
 st.write(f"**{len(livraisons)} livraisons** prêtes. Le calcul prend environ {duree_calcul + 5} secondes.")
-if st.button("Calculer les tournées", type="primary"):
+if st.button("Préparer la journée", type="primary"):
     clients = [dict(nom=l["nom"], lon=l["lon"], lat=l["lat"], colis=min(l["colis"], capacite),
                     creneau=None if not l["creneau_h"] else
                     (max(0.0, (l["creneau_h"][0] - debut_h) * 60), min(journee_min, (l["creneau_h"][1] - debut_h) * 60)))

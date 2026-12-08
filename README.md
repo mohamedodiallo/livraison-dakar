@@ -1,4 +1,6 @@
-# Livraison Dakar : optimisation des tournées de livraison
+# Waajal : tournées de livraison à Dakar
+
+*Waajal* veut dire « préparer » en wolof : l'outil prépare la journée de livraison avant le départ des livreurs. (Nom provisoire.)
 
 Planifier les tournées de plusieurs livreurs à Dakar : qui livre quoi, dans quel ordre,
 en minimisant le temps ou la distance, sans dépasser la capacité des véhicules.
@@ -14,7 +16,7 @@ contre des optimums publiés.
 2. La page s'ouvre dans le navigateur (`http://localhost:8501`).
 3. Déposer le fichier Excel des livraisons du jour. Le **modèle** se télécharge
    depuis la page, et le bouton « journée d'exemple » permet d'essayer sans fichier.
-4. Régler le dépôt, le véhicule et les horaires, puis cliquer sur **Calculer les tournées**.
+4. Régler le dépôt, le véhicule et les horaires, puis cliquer sur **Préparer la journée**.
 5. Récupérer :
    - les points à régler avant le départ (position douteuse, créneau serré, retour tardif…) ;
    - la journée de chaque livreur et la carte des tournées, une couleur par livreur ;

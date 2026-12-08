@@ -15,8 +15,13 @@ contre des optimums publiés.
    s'installent, ce qui prend quelques minutes. Il faut Python ou Anaconda.
 2. La page s'ouvre dans le navigateur (`http://localhost:8501`).
 3. Déposer le fichier Excel des livraisons du jour. Le **modèle** se télécharge
-   depuis la page, et le bouton « journée d'exemple » permet d'essayer sans fichier.
-4. Régler le dépôt, le véhicule et les horaires, puis cliquer sur **Préparer la journée**.
+   depuis la page, et le bouton « Essayer avec un exemple » permet d'essayer sans fichier
+   (journée inventée, toujours la même pour un nombre de livraisons donné).
+4. Régler le dépôt, le véhicule, le nombre de livreurs disponibles et les horaires, puis
+   cliquer sur **Préparer la journée**. Avec plus de livreurs que le minimum, les
+   journées sont plus courtes ; avec moins, l'outil dit combien il en manque. Si l'on
+   change ensuite les livraisons ou les réglages, la page demande de relancer le calcul
+   plutôt que d'afficher des tournées périmées.
 5. Récupérer :
    - les points à régler avant le départ (position douteuse, créneau serré, retour tardif…) ;
    - la journée de chaque livreur et la carte des tournées, une couleur par livreur ;
@@ -222,7 +227,7 @@ tests/                 tests de justesse (dont comparaison à la force brute)
 
 ```bash
 pip install -e ".[dev]"
-pytest                                       # 96 tests, environ 1 min
+pytest                                       # 100 tests, environ 1 min
 python scripts/benchmark_cvrplib.py          # environ 4 min
 python scripts/experience_dakar.py           # environ 10 min
 python scripts/analyses_dakar.py             # environ 6 min

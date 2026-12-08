@@ -6,8 +6,12 @@ Puis ouvrir l'adresse affichée (http://localhost:8501) dans le navigateur.
 
 from __future__ import annotations
 
+import datetime as dt
+import hashlib
+import random
+import re
 import sys
-import time
+from html import escape
 from pathlib import Path
 
 import numpy as np
@@ -21,9 +25,9 @@ from livraison.carte import carte_folium  # noqa: E402
 from livraison.dakar import DonneesDakar, construire_instance, generer_journee  # noqa: E402
 from livraison.fichier_livraisons import lire_livraisons, modele_excel, tableau_tournees  # noqa: E402
 from livraison.instance import nettoyer, verifier  # noqa: E402
-from livraison.interface import (COULEURS_LIVREURS, STYLE, a_regler, charges_livreurs, html_chiffres,  # noqa: E402
-                                 html_entete, html_frise, html_points, html_titre, lien_whatsapp, numero_whatsapp,
-                                 resume_livreur)
+from livraison.interface import (COULEURS_LIVREURS, STYLE, Point, a_regler, charges_livreurs,  # noqa: E402
+                                 html_chiffres, html_entete, html_frise, html_points, html_titre, lien_whatsapp,
+                                 numero_whatsapp, resume_livreur)
 from livraison.planning import affecter_livreurs, programme_journee, temps_travail  # noqa: E402
 from livraison.solveurs.constructifs import clarke_wright, planification_manuelle  # noqa: E402
 from livraison.solveurs.recherche_locale import ruine_reconstruction  # noqa: E402
@@ -47,6 +51,7 @@ st.markdown("""<style>
 [data-testid="stBaseLinkButton-primary"]:hover {background: #E8B92C; color: #171717;}
 [data-testid="stBaseLinkButton-primary"] p {font-weight: 700; color: #171717;}
 .block-container {padding-top: 2.2rem;}
+@media (max-width: 640px) {[data-testid="stHorizontalBlock"] {row-gap: 0.4rem !important;}}
 </style>""" + STYLE, unsafe_allow_html=True)
 
 
@@ -66,12 +71,38 @@ def duree_txt(minutes: float) -> str:
 
 
 def lien_maps(points: list[tuple[float, float]]) -> list[str]:
-    """Liens d'itinéraire Google Maps (une dizaine d'étapes maximum par lien)."""
+    """Liens d'itinéraire Google Maps : départ + 10 étapes au plus par lien
+    (limite de Google Maps), morceaux de taille égale, chaque lien repartant
+    du dernier arrêt du précédent."""
+    n_liens = max(1, -(-(len(points) - 1) // 10))
+    taille = -(-(len(points) - 1) // n_liens)
     liens = []
-    for debut in range(0, len(points) - 1, 10):
-        morceau = points[debut: debut + 11]
+    for debut in range(0, len(points) - 1, taille):
+        morceau = points[debut: debut + taille + 1]
         liens.append("https://www.google.com/maps/dir/" + "/".join(f"{la:.5f},{lo:.5f}" for la, lo in morceau))
     return liens
+
+
+def pluriel(n: int, mot: str) -> str:
+    return f"{n} {mot}" + ("s" if n > 1 else "")
+
+
+PRENOMS = ["Awa", "Fatou", "Aminata", "Mariama", "Khady", "Ndèye", "Aïssatou", "Coumba", "Astou", "Bineta",
+           "Moussa", "Mamadou", "Ibrahima", "Cheikh", "Ousmane", "Abdoulaye", "Modou", "Pape", "Babacar", "Aliou",
+           "Saliou", "Assane", "Lamine", "Seynabou", "Rokhaya", "Adama", "Yacine", "Mame Diarra"]
+NOMS = ["Diop", "Ndiaye", "Fall", "Sow", "Ba", "Gueye", "Faye", "Sarr", "Diallo", "Mbaye", "Ndao", "Cissé",
+        "Thiam", "Seck", "Kane", "Diouf", "Sy", "Niang", "Sall", "Camara", "Touré", "Dieng"]
+COMMERCES = ["Boutique", "Pharmacie", "Salon", "Quincaillerie", "Atelier", "Restaurant"]
+
+
+def nom_exemple(rng: random.Random) -> str:
+    if rng.random() < 0.15:
+        return f"{rng.choice(COMMERCES)} {rng.choice(NOMS)}"
+    return f"{rng.choice(PRENOMS)} {rng.choice(NOMS)}"
+
+
+def heures(t: dt.time) -> float:
+    return t.hour + t.minute / 60
 
 
 # ---------------------------------------------------------------------------
@@ -95,9 +126,16 @@ with st.sidebar:
         depot, nom_depot = D.position_quartier(choix_depot), f"Dépôt ({choix_depot})"
 
     vehicule = st.radio("Véhicule", ["moto", "voiture"], horizontal=True)
+    choix_livreurs = st.selectbox("Livreurs disponibles", ["Autant que nécessaire", *range(1, 21)],
+                                  help="Avec plus de livreurs que le minimum, les journées sont plus courtes. "
+                                       "Avec moins, l'outil vous dit combien il en manque.")
+    nb_dispo = None if isinstance(choix_livreurs, str) else int(choix_livreurs)
     c1, c2 = st.columns(2)
-    debut_h = c1.number_input("Début (h)", 5.0, 14.0, 9.0, 0.5)
-    fin_h = c2.number_input("Fin (h)", 10.0, 23.0, 19.0, 0.5)
+    debut_h = heures(c1.time_input("Début", dt.time(9, 0), step=1800))
+    fin_h = heures(c2.time_input("Fin", dt.time(19, 0), step=1800))
+    if fin_h - debut_h < 2:
+        st.error("La journée doit durer au moins 2 heures : vérifiez le début et la fin.")
+        st.stop()
     with st.expander("Réglages avancés"):
         capacite = st.number_input("Colis par véhicule et par tournée", 1, 500, 20 if vehicule == "moto" else 60)
         service = st.number_input("Minutes passées par livraison", 1, 30, 5)
@@ -119,7 +157,12 @@ st.write("Déposez la liste des livraisons du jour : l'outil répartit les colis
          "choisit l'ordre de passage sur le vrai réseau routier et prépare la feuille de route de chacun.")
 
 deja_calcule = st.session_state.get("resultat") is not None
-section1 = st.expander("1. Les livraisons du jour", expanded=not deja_calcule)
+livraisons_avant = st.session_state.get("livraisons", [])
+titre_section1 = "1. Les livraisons du jour"
+if livraisons_avant:
+    titre_section1 += (f" · {pluriel(len(livraisons_avant), 'livraison')}, "
+                       f"{sum(l['colis'] for l in livraisons_avant)} colis")
+section1 = st.expander(titre_section1, expanded=not deja_calcule)
 col_a, col_b = section1.columns(2, gap="large")
 with col_a.container(border=True):
     st.markdown("**Vos livraisons**")
@@ -131,17 +174,22 @@ with col_b.container(border=True):
     st.caption("Essayez avec une journée inventée : des adresses tirées au hasard dans Dakar, "
                "dont certaines avec un créneau horaire.")
     nb_exemple = st.slider("Nombre de livraisons", 10, 200, 60, 10)
-    essai = st.button("Essayer avec un exemple", type="primary")
+    essai = st.button("Essayer avec un exemple", type="secondary" if livraisons_avant else "primary")
 if essai:
+    # Journée inventée, toujours la même pour un nombre de livraisons donné : la démonstration se refait à l'identique.
+    graine = int(nb_exemple)
     inst_ex = generer_journee(D, int(nb_exemple), depot, part_creneaux=0.3,
-                              duree_journee_min=journee_min, graine=int(time.time()) % 10_000)
+                              duree_journee_min=journee_min, graine=graine)
+    rng = random.Random(graine)
     st.session_state["livraisons"] = [
-        dict(ligne=i + 1, nom=inst_ex.nom_noeud(i), telephone="", adresse="",
+        dict(ligne=i + 1, nom=nom_exemple(rng), telephone="",
+             adresse=(re.search(r"\((.*)\)", inst_ex.nom_noeud(i)) or [None, ""])[1],
              lat=float(inst_ex.coords[i, 1]), lon=float(inst_ex.coords[i, 0]), colis=int(inst_ex.demandes[i]),
              creneau_h=(None if inst_ex.fenetres[i, 1] - inst_ex.fenetres[i, 0] >= journee_min
                         else (debut_h + inst_ex.fenetres[i, 0] / 60, debut_h + inst_ex.fenetres[i, 1] / 60)))
         for i in inst_ex.clients]
     st.session_state.pop("resultat", None)
+    st.rerun()
 
 if fichier is not None and st.session_state.get("fichier") != (fichier.name, fichier.size):
     lecture = lire_livraisons(fichier, fichier.name)
@@ -159,30 +207,50 @@ if lecture is not None and fichier is not None:
 
 livraisons = st.session_state.get("livraisons", [])
 if not livraisons:
-    st.caption("Déposez votre fichier, ou cliquez sur « Essayer avec un exemple ».")
     st.stop()
 
 apercu = pd.DataFrame([{
-    "Client": l["nom"], "Colis": l["colis"],
+    "Client": l["nom"], "Adresse": l["adresse"], "Téléphone": l["telephone"], "Colis": l["colis"],
     "Créneau": (f"{hhmm(0, l['creneau_h'][0])}-{hhmm(0, l['creneau_h'][1])}" if l["creneau_h"] else "journée"),
-    "Latitude": round(l["lat"], 5), "Longitude": round(l["lon"], 5), "Adresse": l["adresse"],
+    "Latitude": round(l["lat"], 5), "Longitude": round(l["lon"], 5),
 } for l in livraisons])
-section1.write(f"**{len(livraisons)} livraisons**, {int(apercu['Colis'].sum())} colis, "
-               f"{int((apercu['Créneau'] != 'journée').sum())} avec un créneau.")
-section1.dataframe(apercu, width="stretch", hide_index=True, height=220)
+nb_creneaux = int((apercu["Créneau"] != "journée").sum())
+section1.write(f"**{pluriel(len(livraisons), 'livraison')}**, {int(apercu['Colis'].sum())} colis, "
+               f"{nb_creneaux} avec un créneau.")
+section1.dataframe(apercu.drop(columns=[c for c in ("Adresse", "Téléphone") if (apercu[c] == "").all()]),
+                   width="stretch", hide_index=True, height=220)
 
 hors_journee = [l for l in livraisons if l["creneau_h"] and (l["creneau_h"][1] <= debut_h or l["creneau_h"][0] >= fin_h)]
 if hors_journee:
-    st.error(f"{len(hors_journee)} créneau(x) en dehors de la journée de travail ({debut_h:g} h – {fin_h:g} h) : "
-             + ", ".join(l["nom"] for l in hors_journee[:5]))
+    st.error(f"{pluriel(len(hors_journee), 'créneau')} en dehors de la journée de travail "
+             f"({hhmm(0, debut_h)}–{hhmm(0, fin_h)}) : "
+             + ", ".join(l["nom"] for l in hors_journee[:5]) + ("…" if len(hors_journee) > 5 else "")
+             + ". Élargissez la journée dans les réglages, ou corrigez ces créneaux dans le fichier.")
     st.stop()
 
 # ---------------------------------------------------------------------------
 # 2. Calcul
 # ---------------------------------------------------------------------------
-st.subheader("2. Calcul des tournées")
-st.write(f"**{len(livraisons)} livraisons** prêtes. Le calcul prend environ {duree_calcul + 5} secondes.")
-if st.button("Préparer la journée", type="primary"):
+# Ce qui détermine les tournées : si l'un de ces éléments change, le résultat affiché n'est plus valable.
+empreinte = hashlib.sha256(repr((depot, vehicule, debut_h, fin_h, int(capacite), float(service), periode,
+                                 [(l["lat"], l["lon"], l["colis"], l["creneau_h"]) for l in livraisons]))
+                           .encode()).hexdigest()
+res = st.session_state.get("resultat")
+perime = res is not None and res.get("empreinte") != empreinte
+if res is None or perime:
+    st.markdown('<div class="yo-frise-tete" style="margin:18px 0 12px"><div class="yo-h2" role="heading" '
+                'aria-level="2">2. PRÉPARER LA JOURNÉE</div></div>', unsafe_allow_html=True)
+    if perime:
+        st.warning("Les livraisons ou les réglages ont changé depuis le dernier calcul : "
+                   "relancez-le pour obtenir des tournées à jour.")
+    st.write(f"**{pluriel(len(livraisons), 'livraison')}** à répartir. "
+             f"Le calcul prend environ {duree_calcul + 5} secondes.")
+    lancer = st.button("Préparer la journée", type="primary")
+else:
+    c_info, c_bouton = st.columns([4, 1], vertical_alignment="center")
+    c_info.caption(f"Journée préparée à {res['calcule_a']}, avec les livraisons et les réglages actuels.")
+    lancer = c_bouton.button("Recalculer", width="stretch")
+if lancer:
     clients = [dict(nom=l["nom"], lon=l["lon"], lat=l["lat"], colis=min(l["colis"], capacite),
                     creneau=None if not l["creneau_h"] else
                     (max(0.0, (l["creneau_h"][0] - debut_h) * 60), min(journee_min, (l["creneau_h"][1] - debut_h) * 60)))
@@ -201,18 +269,19 @@ if st.button("Préparer la journée", type="primary"):
         statut.update(label="Tournées calculées", state="complete", expanded=False)
     st.session_state["resultat"] = dict(inst=inst, solution=solution, reference=reference, ecarts=ecarts,
                                         trop_gros=trop_gros, debut_h=debut_h, service=float(service),
-                                        journee_min=journee_min, nom_depot=nom_depot)
+                                        journee_min=journee_min, nom_depot=nom_depot, empreinte=empreinte,
+                                        # heure de Dakar = temps universel (GMT, sans heure d'été)
+                                        calcule_a=dt.datetime.now(dt.timezone.utc).strftime("%H:%M"))
     st.rerun()  # réaffiche la page avec la liste repliée : le résultat remonte sous les yeux
 
-res = st.session_state.get("resultat")
-if res is None:
+if res is None or perime:
     st.stop()
 
 inst, solution = res["inst"], nettoyer(res["solution"])
 erreurs = verifier(inst, solution)
 debut_r, journee_r = res["debut_h"], res["journee_min"]
 
-programme = programme_journee(inst, solution, res["service"], 10.0, journee_r)
+programme = programme_journee(inst, solution, res["service"], 10.0, journee_r, nb_livreurs=nb_dispo)
 travail = (temps_travail(inst, solution) if inst.a_des_creneaux
            else sum(t["retour"] - t["depart"] for liv in programme for t in liv))
 dist = D.reseau.matrice(np.array(inst.meta["noeuds_reseau"]), "distance")
@@ -242,6 +311,12 @@ st.markdown(html_titre(len(livraisons), len(programme), hhmm(dernier, debut_r),
 gauche, droite = st.columns([1.25, 1], gap="large")
 with gauche:
     points = a_regler(inst, programme, noms, res["ecarts"], res["trop_gros"], erreurs, debut_r, journee_r)
+    if nb_dispo is not None and len(programme) > nb_dispo:
+        manque = len(programme) - nb_dispo
+        points.insert(0, Point("bloquant", f"Il manque {pluriel(manque, 'livreur')}",
+                               escape(f"Pour tout livrer dans la journée, il faut {len(programme)} livreurs ; "
+                                      f"vous en avez {nb_dispo}. Ajoutez des livreurs, allongez la journée "
+                                      "ou reportez des livraisons.")))
     st.markdown(html_points(points), unsafe_allow_html=True)
 with droite:
     st.markdown(html_chiffres(travail, ref_travail, charges, km, inst.a_des_creneaux, len(solution)),
@@ -252,10 +327,14 @@ st.markdown(html_frise(inst, programme, noms, [resume_livreur(inst, liv) for liv
 if len(programme) > 1:
     simple = affecter_livreurs(inst, solution, journee_r, res["service"], 10.0, equilibrer=False)
     max_simple = max(l.travail for l in simple)
+    en_plus = len(programme) - len(simple)
     if max(charges) < max_simple - 1:
         st.caption(f"Tournées réparties pour équilibrer les journées : la plus chargée fait "
                    f"{duree_txt(max(charges))} en tournée, contre {duree_txt(max_simple)} en donnant "
-                   "chaque tournée au premier livreur libre. Même nombre de livreurs, même travail total.")
+                   "chaque tournée au premier livreur libre. "
+                   + (f"Les {pluriel(en_plus, 'livreur')} en plus du minimum raccourcissent les journées ; "
+                      "le travail total ne change pas." if en_plus > 0
+                      else "Même nombre de livreurs, même travail total."))
     else:
         st.caption("Tournées réparties pour équilibrer les journées : avec ces tournées, "
                    "aucune autre répartition n'est plus équitable.")
@@ -280,7 +359,7 @@ for k, liv in enumerate(programme):
     nom = noms[k]
     nb = sum(len(t["arrets"]) for t in liv)
     texte = [f"Bonjour {nom}, voici ta journée : {nb} livraisons."]
-    with st.expander(f"{nom} · {len(liv)} tournée(s), {nb} livraisons, "
+    with st.expander(f"{nom} · {pluriel(len(liv), 'tournée')}, {pluriel(nb, 'livraison')}, "
                      f"{hhmm(liv[0]['depart'], debut_r)} → {hhmm(liv[-1]['retour'], debut_r)}", key=f"feuille_{k}"):
         c_nom, c_tel = st.columns(2)
         c_nom.text_input("Nom du livreur", key=f"nom_liv_{k}", placeholder=f"Livreur {k + 1}")
@@ -310,13 +389,15 @@ for k, liv in enumerate(programme):
                              + (f" · {l['adresse']}" if l["adresse"] else ""))
             tab = pd.DataFrame(tab)
             vides = [col for col in ("Téléphone", "Créneau", "Adresse") if (tab[col] == "").all()]
-            st.dataframe(tab.drop(columns=vides), width="stretch", hide_index=True)
+            st.dataframe(tab.drop(columns=vides), width="stretch", hide_index=True, height=35 * (len(tab) + 1) + 3)
+            # du dépôt au dernier client : le livreur connaît le chemin du retour
             points_gps = [(inst.coords[0, 1], inst.coords[0, 0])] + \
-                         [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets] + \
-                         [(inst.coords[0, 1], inst.coords[0, 0])]
-            for n, url in enumerate(lien_maps(points_gps), 1):
-                st.markdown(f"[Itinéraire Google Maps{f' (partie {n})' if len(points_gps) > 11 else ''}]({url})")
-                texte.append(f"Itinéraire : {url}")
+                         [(inst.coords[c, 1], inst.coords[c, 0]) for c, _ in arrets]
+            liens = lien_maps(points_gps)
+            for n, url in enumerate(liens, 1):
+                partie = f" (partie {n} sur {len(liens)})" if len(liens) > 1 else ""
+                st.markdown(f"[Itinéraire Google Maps{partie}]({url})")
+                texte.append(f"Itinéraire{partie} : {url}")
         texte.append("\nBonne route !")
         message = "\n".join(texte)
         st.markdown("**Message à envoyer**")
@@ -327,6 +408,7 @@ for k, liv in enumerate(programme):
     textes.append(message)
 
 d1, d2 = st.columns(2)
-d1.download_button("Tournées (Excel)", tableau_tournees(lignes_excel), "tournees.xlsx", width="stretch")
-d2.download_button("Messages WhatsApp (texte)", "\n\n".join(textes).encode("utf-8"), "feuilles_de_route.txt",
+d1.download_button("Télécharger les tournées (Excel)", tableau_tournees(lignes_excel), "tournees.xlsx",
                    width="stretch")
+d2.download_button("Télécharger tous les messages (texte)", "\n\n".join(textes).encode("utf-8"),
+                   "feuilles_de_route.txt", width="stretch")

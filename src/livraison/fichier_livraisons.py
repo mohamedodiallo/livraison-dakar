@@ -110,7 +110,7 @@ def lire_creneau(valeur) -> tuple[float, float] | None:
     if len(morceaux) != 2:
         return None
     d, f = lire_heure(morceaux[0]), lire_heure(morceaux[1])
-    return (d, f) if d is not None and f is not None and f > d else None
+    return (d, f) if d is not None and f is not None and 0 <= d < f <= 24 else None
 
 
 # ---------------------------------------------------------------------------
@@ -127,16 +127,21 @@ class Lecture:
 def lire_livraisons(fichier, nom_fichier: str = "") -> Lecture:
     """Lit un fichier Excel (.xlsx) ou CSV. `fichier` : chemin ou flux binaire."""
     nom = (nom_fichier or str(getattr(fichier, "name", fichier))).lower()
-    if nom.endswith(".csv"):
-        brut = fichier.read() if hasattr(fichier, "read") else open(fichier, "rb").read()
-        texte = brut.decode("utf-8-sig", errors="replace")
-        sep = ";" if texte.count(";") > texte.count(",") else ","
-        df = pd.read_csv(io.StringIO(texte), sep=sep, dtype=str)
-    else:
-        df = pd.read_excel(fichier)
+    res = Lecture()
+    try:
+        if nom.endswith(".csv"):
+            brut = fichier.read() if hasattr(fichier, "read") else open(fichier, "rb").read()
+            texte = brut.decode("utf-8-sig", errors="replace")
+            sep = ";" if texte.count(";") > texte.count(",") else ","
+            df = pd.read_csv(io.StringIO(texte), sep=sep, dtype=str)
+        else:
+            df = pd.read_excel(fichier)
+    except Exception:   # fichier abîmé, mauvais format, ancien .xls sans lecteur installé…
+        res.erreurs.append("Fichier illisible. Ouvrez-le dans Excel et enregistrez-le au format .xlsx "
+                           "(ou .csv), puis déposez-le à nouveau.")
+        return res
     df = df.dropna(how="all")
 
-    res = Lecture()
     col = _associer_colonnes(df.columns)
     res.colonnes = col
     if not (("lat" in col and "lon" in col) or "position" in col):

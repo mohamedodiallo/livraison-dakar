@@ -141,13 +141,16 @@ def repartir(d, intervalles, K: int, journee_min: float, rechargement_min: float
 
 
 def equilibrer_livreurs(inst: Instance, glouton: list, journee_min: float, service_min: float,
-                        rechargement_min: float, temps_max_s: float = 5.0) -> list:
+                        rechargement_min: float, temps_max_s: float = 5.0, K: int | None = None) -> list:
     """Renvoie une répartition au moins aussi équitable que `glouton`
-    (même nombre de livreurs, mêmes tournées)."""
+    (mêmes tournées). K : livreurs à utiliser au plus (par défaut, autant que
+    `glouton`) ; s'il dépasse le nombre de tournées, il est ramené à celui-ci."""
     from .planning import Livreur, duree_tournee, intervalle_tournee
 
     tournees = [t for l in glouton for t in l.tournees]
-    K = len(glouton)
+    K = min(max(K or 0, len(glouton)), len(tournees))
+    if K < 2:
+        return glouton
     creneaux = inst.a_des_creneaux
     if creneaux:
         inter = [intervalle_tournee(inst, t) for t in tournees]

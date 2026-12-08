@@ -48,7 +48,8 @@ def duree_tournee(inst: Instance, tournee: list[int], service_min: float) -> flo
 
 def affecter_livreurs(inst: Instance, solution: list[list[int]], journee_min: float = 480.0,
                       service_min: float = 5.0, rechargement_min: float = 10.0,
-                      equilibrer: bool = True, temps_max_s: float = 5.0) -> list[Livreur]:
+                      equilibrer: bool = True, temps_max_s: float = 5.0,
+                      nb_livreurs: int | None = None) -> list[Livreur]:
     """Répartit les tournées entre livreurs.
 
     Étape 1, nombre de livreurs :
@@ -67,15 +68,21 @@ def affecter_livreurs(inst: Instance, solution: list[list[int]], journee_min: fl
     travail total ne change pas : ce sont les mêmes tournées, seulement mieux
     distribuées. Si le solveur ne conclut pas à temps, on garde la meilleure
     des deux répartitions.
+
+    nb_livreurs : livreurs disponibles. S'il y en a plus que le minimum
+    nécessaire, l'équilibrage se fait sur tous (journées plus courtes). S'il y
+    en a moins, on garde le minimum nécessaire : à l'interface de signaler
+    qu'il manque des livreurs.
     """
     if inst.a_des_creneaux:
         glouton = _affecter_intervalles(inst, solution, rechargement_min)
     else:
         glouton = _affecter_ffd(inst, solution, journee_min, service_min, rechargement_min)
-    if not equilibrer or len(glouton) < 2:
+    K = max(len(glouton), nb_livreurs or 0)
+    if not equilibrer or K < 2:
         return glouton
     from .equite import equilibrer_livreurs
-    return equilibrer_livreurs(inst, glouton, journee_min, service_min, rechargement_min, temps_max_s)
+    return equilibrer_livreurs(inst, glouton, journee_min, service_min, rechargement_min, temps_max_s, K)
 
 
 def _affecter_ffd(inst: Instance, solution: list[list[int]], journee_min: float,
@@ -143,11 +150,13 @@ def temps_travail(inst: Instance, solution: list[list[int]]) -> float:
 
 
 def programme_journee(inst: Instance, solution: list[list[int]], service_min: float = 5.0,
-                      rechargement_min: float = 10.0, journee_min: float = 600.0) -> list[list[dict]]:
+                      rechargement_min: float = 10.0, journee_min: float = 600.0,
+                      nb_livreurs: int | None = None) -> list[list[dict]]:
     """Programme détaillé : pour chaque livreur, la liste de ses tournées ;
     chaque tournée = {depart, retour, arrets: [(client, heure_prevue)]}.
     Les heures sont en minutes depuis le début de la journée."""
-    livreurs = affecter_livreurs(inst, solution, journee_min, service_min, rechargement_min)
+    livreurs = affecter_livreurs(inst, solution, journee_min, service_min, rechargement_min,
+                                 nb_livreurs=nb_livreurs)
     programme = []
     for liv in livreurs:
         tournees, libre = [], 0.0

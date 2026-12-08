@@ -238,7 +238,7 @@ def html_chiffres(travail: float, ref_travail: float, charges: list[float], km: 
     else:
         phrase = f"Ici, la planification à la main soignée ({ref}) fait aussi bien que l'outil."
         gros = "="
-    par_livreur = " · ".join(duree(c) for c in charges)
+    par_livreur = " · ".join(f'<span style="white-space:nowrap">{duree(c)}</span>' for c in charges)
     return (f'<div class="yo-chiffres">'
             f'<div><span class="yo-lab">TEMPS DE TRAVAIL</span><span class="yo-val">{duree(travail)}</span></div>'
             f'<div><span class="yo-lab">À LA MAIN, ESTIMÉ</span>'

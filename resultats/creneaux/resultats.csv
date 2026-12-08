@@ -1,0 +1,49 @@
+clients,part_creneaux,graine,methode,temps_travail_min,temps_trajet_min,attente_min,tournees,livreurs,gain_travail_vs_zones_pct,calcul_s,realisable
+60,0.3,0,Par zones,1399,1099,0,9,4,0.0,0.1,True
+60,0.3,0,Clarke-Wright,1318,859,159,7,4,5.8,0.0,True
+60,0.3,0,Ruine-reconstruction,1122,822,0,6,4,19.8,20.1,True
+60,0.3,0,OR-Tools,1128,828,0,6,4,19.4,20.0,True
+60,0.3,1,Par zones,1637,941,396,8,5,0.0,0.1,True
+60,0.3,1,Clarke-Wright,1608,875,433,8,6,1.8,0.0,True
+60,0.3,1,Ruine-reconstruction,1115,815,0,7,5,31.9,20.1,True
+60,0.3,1,OR-Tools,1123,823,0,7,5,31.4,20.0,True
+60,0.3,2,Par zones,1807,1090,416,10,5,0.0,0.1,True
+60,0.3,2,Clarke-Wright,2111,838,973,7,6,-16.9,0.0,True
+60,0.3,2,Ruine-reconstruction,1103,803,0,6,4,39.0,20.1,True
+60,0.3,2,OR-Tools,1113,813,0,6,4,38.4,20.0,True
+60,0.7,0,Par zones,1990,1515,175,17,6,0.0,0.1,True
+60,0.7,0,Clarke-Wright,2869,998,1571,9,9,-44.1,0.0,True
+60,0.7,0,Ruine-reconstruction,1247,947,0,6,4,37.3,20.1,True
+60,0.7,0,OR-Tools,1259,959,0,6,4,36.8,20.0,True
+60,0.7,1,Par zones,2313,1214,800,13,6,0.0,0.1,True
+60,0.7,1,Clarke-Wright,2730,925,1504,9,8,-18.0,0.0,True
+60,0.7,1,Ruine-reconstruction,1190,890,0,7,3,48.6,20.1,True
+60,0.7,1,OR-Tools,1198,898,0,7,3,48.2,20.0,True
+60,0.7,2,Par zones,2573,1411,861,16,6,0.0,0.1,True
+60,0.7,2,Clarke-Wright,3784,1002,2483,11,11,-47.1,0.0,True
+60,0.7,2,Ruine-reconstruction,1242,942,0,7,4,51.7,20.1,True
+60,0.7,2,OR-Tools,1248,948,0,7,4,51.5,20.0,True
+120,0.3,0,Par zones,3098,1883,615,16,9,0.0,0.3,True
+120,0.3,0,Clarke-Wright,3629,1500,1529,13,10,-17.1,0.0,True
+120,0.3,0,Ruine-reconstruction,2093,1493,0,13,7,32.4,20.1,True
+120,0.3,0,OR-Tools,2137,1537,0,13,7,31.0,20.0,True
+120,0.3,1,Par zones,3052,2121,331,22,8,0.0,0.4,True
+120,0.3,1,Clarke-Wright,3401,1515,1285,14,10,-11.4,0.1,True
+120,0.3,1,Ruine-reconstruction,2090,1490,0,14,7,31.5,20.1,True
+120,0.3,1,OR-Tools,2195,1595,0,14,7,28.1,20.0,True
+120,0.3,2,Par zones,4174,2044,1530,20,12,0.0,0.3,True
+120,0.3,2,Clarke-Wright,4248,1458,2190,13,11,-1.8,0.0,True
+120,0.3,2,Ruine-reconstruction,2115,1515,0,13,6,49.3,20.1,True
+120,0.3,2,OR-Tools,2209,1609,0,13,6,47.1,20.0,True
+120,0.7,0,Par zones,6466,2899,2967,33,19,0.0,0.4,True
+120,0.7,0,Clarke-Wright,7287,1986,4701,22,22,-12.7,0.0,True
+120,0.7,0,Ruine-reconstruction,2299,1699,0,13,7,64.4,20.2,True
+120,0.7,0,OR-Tools,2421,1820,1,13,6,62.6,20.0,True
+120,0.7,1,Par zones,5789,2839,2350,33,15,0.0,0.4,True
+120,0.7,1,Clarke-Wright,6599,1819,4180,18,18,-14.0,0.0,True
+120,0.7,1,Ruine-reconstruction,2321,1721,0,14,6,59.9,20.1,True
+120,0.7,1,OR-Tools,2390,1790,0,14,6,58.7,20.0,True
+120,0.7,2,Par zones,5224,2563,2060,31,15,0.0,0.3,True
+120,0.7,2,Clarke-Wright,6419,1726,4093,18,18,-22.9,0.0,True
+120,0.7,2,Ruine-reconstruction,2254,1654,0,13,7,56.9,20.2,True
+120,0.7,2,OR-Tools,2304,1704,0,14,6,55.9,20.0,True

@@ -1,0 +1,180 @@
+13 tournées, 7 livreurs (horaires prévus)
+
+*Livreur 1* : 2 tournée(s), environ 6.3 h
+
+_Tournée 1_ : départ 9h04, retour 12h36, 10 arrêts, 19 colis à charger
+1. 9h43 [créneau 9h00-11h00] C24 (Camille Basse) : 3 colis (14.76707, -17.30562)
+2. 10h01 [créneau 9h00-11h00] C50 (Darou salam) : 1 colis (14.79395, -17.33006)
+3. 10h13 C64 (Malika) : 3 colis (14.79744, -17.33337)
+4. 10h33 [créneau 9h00-11h00] C119 (Commune de Yeumbeul Nord) : 3 colis (14.78800, -17.35311)
+5. 10h51 [créneau 9h00-11h00] C53 (Ndiayenne) : 1 colis (14.78580, -17.33755)
+6. 11h00 [créneau 11h00-13h00] C68 (Ndiayenne) : 3 colis (14.78230, -17.33753)
+7. 11h07 [créneau 11h00-13h00] C73 (Ndiayenne) : 1 colis (14.78224, -17.33574)
+8. 11h28 [créneau 11h00-13h00] C81 (Commune de Yeumbeul Nord) : 1 colis (14.78616, -17.35436)
+9. 11h45 C111 (Commune de Yeumbeul Nord) : 1 colis (14.79152, -17.36304)
+10. 11h53 [créneau 11h00-13h00] C115 (Commune de Wakhinane Nimzatt) : 2 colis (14.79129, -17.36565)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.76707,-17.30562/14.79395,-17.33006/14.79744,-17.33337/14.78800,-17.35311/14.78580,-17.33755/14.78230,-17.33753/14.78224,-17.33574/14.78616,-17.35436/14.79152,-17.36304/14.79129,-17.36565
+Itinéraire : https://www.google.com/maps/dir/14.79129,-17.36565/14.66732,-17.43797
+
+_Tournée 2_ : départ 13h46, retour 15h23, 6 arrêts, 14 colis à charger
+1. 13h52 [créneau 13h00-15h00] C25 (Fann Hock) : 3 colis (14.68118, -17.46048)
+2. 14h12 [créneau 13h00-15h00] C2 (Sacré Coeur) : 2 colis (14.71542, -17.46985)
+3. 14h22 [créneau 13h00-15h00] C3 (Sacré Coeur 3) : 2 colis (14.71887, -17.46721)
+4. 14h36 C114 (Sacré-Cœur 1) : 3 colis (14.71575, -17.46006)
+5. 14h48 C13 (Sacré-Cœur 1) : 3 colis (14.71434, -17.45816)
+6. 15h00 [créneau 15h00-17h00] C79 (Grand-Dakar) : 1 colis (14.70960, -17.45578)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.68118,-17.46048/14.71542,-17.46985/14.71887,-17.46721/14.71575,-17.46006/14.71434,-17.45816/14.70960,-17.45578/14.66732,-17.43797
+
+*Livreur 2* : 2 tournée(s), environ 6.1 h
+
+_Tournée 1_ : départ 9h08, retour 12h02, 10 arrêts, 20 colis à charger
+1. 9h21 [créneau 9h00-11h00] C85 (Hann Marinas) : 2 colis (14.70839, -17.43600)
+2. 9h29 [créneau 9h00-11h00] C48 (Hann Marinas) : 1 colis (14.70801, -17.43254)
+3. 9h42 [créneau 9h00-11h00] C12 (Hann Equip) : 1 colis (14.72004, -17.43570)
+4. 9h59 [créneau 9h00-11h00] C15 (Hann Maristes 1) : 2 colis (14.73936, -17.42990)
+5. 10h19 [créneau 9h00-11h00] C33 (Pikine Ouest) : 3 colis (14.74948, -17.40301)
+6. 10h28 C67 (Pikine Ouest) : 1 colis (14.74955, -17.39945)
+7. 10h46 [créneau 9h00-11h00] C94 (Djida Thiaroye Kaw) : 3 colis (14.76892, -17.38681)
+8. 11h00 [créneau 11h00-13h00] C101 (Cité Barry et Ly) : 3 colis (14.77650, -17.39770)
+9. 11h17 [créneau 11h00-13h00] C38 (Cambérène) : 2 colis (14.76612, -17.42595)
+10. 11h45 [créneau 11h00-13h00] C56 (Gardien) : 2 colis (14.69971, -17.45002)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.70839,-17.43600/14.70801,-17.43254/14.72004,-17.43570/14.73936,-17.42990/14.74948,-17.40301/14.74955,-17.39945/14.76892,-17.38681/14.77650,-17.39770/14.76612,-17.42595/14.69971,-17.45002
+Itinéraire : https://www.google.com/maps/dir/14.69971,-17.45002/14.66732,-17.43797
+
+_Tournée 2_ : départ 12h29, retour 15h14, 10 arrêts, 19 colis à charger
+1. 12h48 [créneau 11h00-13h00] C66 (Patte d'Oie) : 3 colis (14.74724, -17.43963)
+2. 13h00 [créneau 13h00-15h00] C28 (Village Grand Médine) : 2 colis (14.75000, -17.44766)
+3. 13h14 [créneau 13h00-15h00] C76 (Yoff Ndeungagne) : 1 colis (14.75700, -17.47750)
+4. 13h27 C16 (Cité ASECNA Yoff) : 2 colis (14.75100, -17.49985)
+5. 13h41 [créneau 13h00-15h00] C103 (Ngor) : 1 colis (14.74836, -17.51174)
+6. 14h02 [créneau 13h00-15h00] C95 (Cité ASECNA Ouakam) : 2 colis (14.73292, -17.49084)
+7. 14h12 C112 (Cité ASECNA Ouakam) : 3 colis (14.73059, -17.49375)
+8. 14h25 C52 (Ouakam) : 3 colis (14.72670, -17.48137)
+9. 14h36 C113 (Cite Avion) : 1 colis (14.72254, -17.47974)
+10. 14h54 [créneau 13h00-15h00] C65 (Mermoz) : 1 colis (14.70430, -17.47318)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.74724,-17.43963/14.75000,-17.44766/14.75700,-17.47750/14.75100,-17.49985/14.74836,-17.51174/14.73292,-17.49084/14.73059,-17.49375/14.72670,-17.48137/14.72254,-17.47974/14.70430,-17.47318
+Itinéraire : https://www.google.com/maps/dir/14.70430,-17.47318/14.66732,-17.43797
+
+*Livreur 3* : 2 tournée(s), environ 8.6 h
+
+_Tournée 1_ : départ 9h25, retour 12h20, 9 arrêts, 20 colis à charger
+1. 9h51 [créneau 9h00-11h00] C97 (Thiaroye) : 3 colis (14.74394, -17.37198)
+2. 10h07 [créneau 9h00-11h00] C78 (Mbatal) : 2 colis (14.74091, -17.36150)
+3. 10h18 [créneau 9h00-11h00] C32 (Mbatal) : 2 colis (14.73920, -17.35733)
+4. 10h36 [créneau 9h00-11h00] C22 (Mbatal) : 3 colis (14.74646, -17.35206)
+5. 10h44 [créneau 9h00-11h00] C6 (Cité Institut Pasteur de Fass Mbao) : 3 colis (14.74876, -17.34197)
+6. 11h00 [créneau 11h00-13h00] C100 (Mbao) : 1 colis (14.73946, -17.31862)
+7. 11h13 C110 (Cité Sidak) : 2 colis (14.73219, -17.32064)
+8. 11h19 [créneau 11h00-13h00] C63 (Cité Sidak) : 1 colis (14.73201, -17.32165)
+9. 11h42 [créneau 11h00-13h00] C96 (Diamaguène-Sicap Mbao) : 3 colis (14.75608, -17.35534)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.74394,-17.37198/14.74091,-17.36150/14.73920,-17.35733/14.74646,-17.35206/14.74876,-17.34197/14.73946,-17.31862/14.73219,-17.32064/14.73201,-17.32165/14.75608,-17.35534/14.66732,-17.43797
+
+_Tournée 2_ : départ 15h27, retour 17h59, 7 arrêts, 16 colis à charger
+1. 15h51 [créneau 15h00-17h00] C31 (Guinaw Rail Sud) : 1 colis (14.74684, -17.39091)
+2. 16h04 C69 (Guinaw Rail Sud) : 3 colis (14.74268, -17.38269)
+3. 16h20 [créneau 15h00-17h00] C29 (Mbatal) : 3 colis (14.74577, -17.34945)
+4. 16h38 C93 (Mbao) : 2 colis (14.73760, -17.33301)
+5. 16h51 C17 (Cité Sidak) : 3 colis (14.72920, -17.32374)
+6. 17h00 [créneau 17h00-19h00] C77 (Cité Sidak) : 1 colis (14.72870, -17.31853)
+7. 17h34 [créneau 17h00-19h00] C47 (Hann Maristes 1) : 3 colis (14.74218, -17.42539)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.74684,-17.39091/14.74268,-17.38269/14.74577,-17.34945/14.73760,-17.33301/14.72920,-17.32374/14.72870,-17.31853/14.74218,-17.42539/14.66732,-17.43797
+
+*Livreur 4* : 2 tournée(s), environ 8.2 h
+
+_Tournée 1_ : départ 9h44, retour 12h39, 9 arrêts, 20 colis à charger
+1. 10h14 [créneau 9h00-11h00] C58 (Djida Thiaroye Kaw) : 3 colis (14.75998, -17.37282)
+2. 10h26 C89 (Thiaroye) : 1 colis (14.75703, -17.36389)
+3. 10h39 [créneau 9h00-11h00] C8 (Quartier Demba Seck) : 1 colis (14.76386, -17.35585)
+4. 10h51 [créneau 9h00-11h00] C120 (Quartier Demba Seck) : 2 colis (14.76314, -17.34960)
+5. 11h00 [créneau 11h00-13h00] C70 (Diamaguène-Sicap Mbao) : 2 colis (14.76061, -17.34977)
+6. 11h18 [créneau 11h00-13h00] C44 (Quartier Demba Seck) : 3 colis (14.76698, -17.35411)
+7. 11h30 C18 (Commune de Yeumbeul Sud) : 3 colis (14.76781, -17.35879)
+8. 11h46 [créneau 11h00-13h00] C37 (Commune de Yeumbeul Sud) : 3 colis (14.76834, -17.36971)
+9. 12h05 [créneau 11h00-13h00] C98 (Pikine Ouest) : 2 colis (14.76138, -17.39305)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.75998,-17.37282/14.75703,-17.36389/14.76386,-17.35585/14.76314,-17.34960/14.76061,-17.34977/14.76698,-17.35411/14.76781,-17.35879/14.76834,-17.36971/14.76138,-17.39305/14.66732,-17.43797
+
+_Tournée 2_ : départ 15h36, retour 17h56, 9 arrêts, 20 colis à charger
+1. 15h39 [créneau 15h00-17h00] C82 (Dakar-Plateau) : 3 colis (14.66808, -17.44333)
+2. 16h01 [créneau 15h00-17h00] C51 (Sacré Coeur 3) : 2 colis (14.72454, -17.46895)
+3. 16h18 [créneau 15h00-17h00] C49 (SHELTER (ZONE COMMERCIALE)) : 1 colis (14.74636, -17.46246)
+4. 16h30 C1 (Nord Foire) : 1 colis (14.75008, -17.46381)
+5. 16h43 [créneau 15h00-17h00] C55 (Cité ASECNA Yoff) : 3 colis (14.75620, -17.49201)
+6. 17h00 [créneau 17h00-19h00] C11 (Yoff Tonghor) : 3 colis (14.76315, -17.47837)
+7. 17h13 [créneau 17h00-19h00] C105 (Yoff Mbenguéne) : 3 colis (14.75667, -17.47289)
+8. 17h20 [créneau 17h00-19h00] C86 (Yoff Ndeungagne) : 2 colis (14.75602, -17.47552)
+9. 17h34 C88 (MISSRAH) : 2 colis (14.73922, -17.44600)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.66808,-17.44333/14.72454,-17.46895/14.74636,-17.46246/14.75008,-17.46381/14.75620,-17.49201/14.76315,-17.47837/14.75667,-17.47289/14.75602,-17.47552/14.73922,-17.44600/14.66732,-17.43797
+
+*Livreur 5* : 2 tournée(s), environ 8.3 h
+
+_Tournée 1_ : départ 9h53, retour 12h20, 9 arrêts, 16 colis à charger
+1. 10h06 [créneau 9h00-11h00] C10 (Fann Mermoz) : 1 colis (14.69996, -17.47573)
+2. 10h28 [créneau 9h00-11h00] C20 (Cité Millionnaire) : 1 colis (14.74074, -17.45159)
+3. 10h39 [créneau 9h00-11h00] C30 (Village Grand Médine) : 2 colis (14.74836, -17.44664)
+4. 10h51 C80 (Keur Damel) : 1 colis (14.75414, -17.45558)
+5. 11h00 [créneau 11h00-13h00] C61 (Nord Foire) : 2 colis (14.75557, -17.45895)
+6. 11h15 [créneau 11h00-13h00] C108 (Sud Foire) : 1 colis (14.74193, -17.46201)
+7. 11h32 [créneau 11h00-13h00] C45 (Sicap-Liberté) : 3 colis (14.72717, -17.46446)
+8. 11h48 [créneau 11h00-13h00] C19 (Cité des enseignants du supérieur) : 2 colis (14.71040, -17.48162)
+9. 11h57 [créneau 11h00-13h00] C91 (Gouye Sor) : 3 colis (14.71788, -17.48686)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.69996,-17.47573/14.74074,-17.45159/14.74836,-17.44664/14.75414,-17.45558/14.75557,-17.45895/14.74193,-17.46201/14.72717,-17.46446/14.71040,-17.48162/14.71788,-17.48686/14.66732,-17.43797
+
+_Tournée 2_ : départ 14h21, retour 18h11, 11 arrêts, 19 colis à charger
+1. 15h00 [créneau 13h00-15h00] C39 (Mbao) : 1 colis (14.74624, -17.31103)
+2. 15h09 [créneau 15h00-17h00] C43 (Mbao) : 1 colis (14.74597, -17.31402)
+3. 15h34 [créneau 15h00-17h00] C72 (Camille Basse) : 2 colis (14.75970, -17.30653)
+4. 15h58 [créneau 15h00-17h00] C59 (Keur Massar) : 1 colis (14.78883, -17.30081)
+5. 16h09 C23 (Keur Massar) : 3 colis (14.78170, -17.31131)
+6. 16h21 [créneau 15h00-17h00] C90 (Keur Massar) : 2 colis (14.78151, -17.32283)
+7. 16h34 [créneau 15h00-17h00] C5 (Darou salam) : 1 colis (14.78883, -17.32776)
+8. 16h43 [créneau 15h00-17h00] C99 (Darou salam) : 3 colis (14.79019, -17.33111)
+9. 17h00 [créneau 17h00-19h00] C21 (Keur Massar) : 3 colis (14.77499, -17.32868)
+10. 17h09 [créneau 17h00-19h00] C42 (Keur Massar) : 1 colis (14.77791, -17.32440)
+11. 17h52 [créneau 17h00-19h00] C75 (HLM 5) : 1 colis (14.70691, -17.44598)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.74624,-17.31103/14.74597,-17.31402/14.75970,-17.30653/14.78883,-17.30081/14.78170,-17.31131/14.78151,-17.32283/14.78883,-17.32776/14.79019,-17.33111/14.77499,-17.32868/14.77791,-17.32440
+Itinéraire : https://www.google.com/maps/dir/14.77791,-17.32440/14.70691,-17.44598/14.66732,-17.43797
+
+*Livreur 6* : 1 tournée(s), environ 4.2 h
+
+_Tournée 1_ : départ 11h25, retour 15h38, 11 arrêts, 20 colis à charger
+1. 12h08 [créneau 11h00-13h00] C107 (Camille Basse) : 2 colis (14.76886, -17.30124)
+2. 12h39 [créneau 11h00-13h00] C92 (Keur Massar) : 1 colis (14.79324, -17.31950)
+3. 12h48 [créneau 11h00-13h00] C27 (Keur Massar) : 2 colis (14.79276, -17.31631)
+4. 13h04 [créneau 13h00-15h00] C54 (Keur Massar) : 3 colis (14.79278, -17.30740)
+5. 13h27 [créneau 13h00-15h00] C7 (Keur Massar) : 1 colis (14.77955, -17.32671)
+6. 13h44 C116 (Ndiayenne) : 3 colis (14.77764, -17.33735)
+7. 13h55 [créneau 13h00-15h00] C41 (Yeumbeul Nord) : 1 colis (14.77749, -17.34218)
+8. 14h06 C34 (Ndiayenne) : 1 colis (14.78027, -17.34193)
+9. 14h22 [créneau 13h00-15h00] C40 (Ndiayenne) : 2 colis (14.78974, -17.34071)
+10. 14h40 [créneau 13h00-15h00] C74 (Commune de Yeumbeul Sud) : 3 colis (14.76841, -17.36672)
+11. 15h00 [créneau 15h00-17h00] C26 (Thiaroye) : 1 colis (14.75446, -17.36309)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.76886,-17.30124/14.79324,-17.31950/14.79276,-17.31631/14.79278,-17.30740/14.77955,-17.32671/14.77764,-17.33735/14.77749,-17.34218/14.78027,-17.34193/14.78974,-17.34071/14.76841,-17.36672
+Itinéraire : https://www.google.com/maps/dir/14.76841,-17.36672/14.75446,-17.36309/14.66732,-17.43797
+
+*Livreur 7* : 2 tournée(s), environ 6.4 h
+
+_Tournée 1_ : départ 12h21, retour 15h31, 10 arrêts, 20 colis à charger
+1. 12h33 C104 (Hann Equip) : 2 colis (14.72310, -17.43971)
+2. 12h47 [créneau 11h00-13h00] C4 (Hann Equip) : 1 colis (14.71789, -17.43864)
+3. 13h06 [créneau 13h00-15h00] C109 (Hann Maristes 1) : 2 colis (14.72874, -17.42383)
+4. 13h22 C102 (Dalifort) : 2 colis (14.73613, -17.41675)
+5. 13h49 [créneau 13h00-15h00] C62 (Guinaw Rail Sud) : 3 colis (14.75308, -17.38029)
+6. 14h08 [créneau 13h00-15h00] C83 (Pikine Ouest) : 1 colis (14.76643, -17.39760)
+7. 14h22 C87 (Commune du Golf Sud) : 3 colis (14.77793, -17.40675)
+8. 14h35 C36 (Golf Sud(Cité Aliou SOW)) : 1 colis (14.77472, -17.41818)
+9. 14h50 [créneau 13h00-15h00] C46 (Parcelles Assainies) : 2 colis (14.76205, -17.43249)
+10. 15h00 [créneau 15h00-17h00] C71 (Cambérène) : 3 colis (14.76899, -17.42881)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.72310,-17.43971/14.71789,-17.43864/14.72874,-17.42383/14.73613,-17.41675/14.75308,-17.38029/14.76643,-17.39760/14.77793,-17.40675/14.77472,-17.41818/14.76205,-17.43249/14.76899,-17.42881
+Itinéraire : https://www.google.com/maps/dir/14.76899,-17.42881/14.66732,-17.43797
+
+_Tournée 2_ : départ 15h42, retour 18h48, 9 arrêts, 20 colis à charger
+1. 16h10 [créneau 15h00-17h00] C84 (Pikine Ouest) : 3 colis (14.75975, -17.39848)
+2. 16h32 [créneau 15h00-17h00] C106 (Carrefour Marché Boubess) : 3 colis (14.77586, -17.37746)
+3. 16h41 C14 (Carrefour Marché Boubess) : 1 colis (14.77477, -17.37463)
+4. 17h00 [créneau 17h00-19h00] C117 (Yeumbeul Nord) : 2 colis (14.78302, -17.36490)
+5. 17h16 [créneau 17h00-19h00] C35 (Commune de Yeumbeul Sud) : 2 colis (14.76776, -17.36454)
+6. 17h35 [créneau 17h00-19h00] C9 (Guinaw Rail Sud) : 3 colis (14.75619, -17.38696)
+7. 17h51 [créneau 17h00-19h00] C60 (Djida Thiaroye Kaw) : 1 colis (14.76904, -17.38703)
+8. 18h14 [créneau 17h00-19h00] C118 (Patte d'Oie) : 3 colis (14.74875, -17.44365)
+9. 18h24 [créneau 17h00-19h00] C57 (SCAT URBAM (ILOT N)) : 2 colis (14.73710, -17.45621)
+Itinéraire : https://www.google.com/maps/dir/14.66732,-17.43797/14.75975,-17.39848/14.77586,-17.37746/14.77477,-17.37463/14.78302,-17.36490/14.76776,-17.36454/14.75619,-17.38696/14.76904,-17.38703/14.74875,-17.44365/14.73710,-17.45621/14.66732,-17.43797

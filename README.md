@@ -67,34 +67,37 @@ Gain de temps de trajet par rapport à la planification par zones (moyenne sur
 
 | Livraisons | Clarke-Wright | OR-Tools (15 s) | **Ruine-reconstruction (15 s)** |
 |---:|---:|---:|---:|
-| 30 | 2,5 % | 8,6 % | **8,6 %** (7,1 à 10,8) |
-| 60 | 4,8 % | 9,5 % | **10,3 %** (7,9 à 13,6) |
-| 120 | 10,0 % | 11,8 % | **15,8 %** (15,1 à 17,0) |
+| 30 | 5,2 % | 10,3 % | **10,3 %** (7,8 à 12,8) |
+| 60 | 6,6 % | 10,5 % | **11,1 %** (10,2 à 11,9) |
+| 120 | 10,2 % | 12,2 % | **14,6 %** (14,4 à 15,0) |
+
+(Heure creuse, temps de trajet calibrés sur Google Maps : voir plus bas.)
 
 **Référence plus exigeante.** Si l'on donne en plus au découpage par zones le
-meilleur ordre de passage dans chaque zone (2-opt), le gain restant est de 6 %
-(30 livraisons), 7,5 % (60) et 14 % (120, heure de pointe). Avec créneaux, face
-à un dispatcher qui regroupe d'abord par créneau puis par secteur, le temps de
-travail baisse de 21 à 29 %. Ces chiffres viennent de
+meilleur ordre de passage dans chaque zone (2-opt), le gain restant est de 11 %
+(120 livraisons, heure de pointe). Avec créneaux (120 livraisons, 70 % avec
+créneau), face à un dispatcher qui regroupe d'abord par créneau puis par secteur,
+le temps de travail baisse de 31 %. Ces chiffres viennent de
 `scripts/verification_independante.py`, qui contrôle aussi chaque solution avec
 un vérificateur écrit séparément. Toutes ces journées sont **simulées** : les
 gains restent à confirmer sur des données réelles d'entreprise.
 
 Le gain augmente avec le nombre de livraisons. Sur 120 livraisons :
-- notre métaheuristique fait 4,5 % mieux qu'OR-Tools ;
-- en heure de pointe, le travail tient en **4 livreurs au lieu de 5** avec la
+- notre métaheuristique fait 3 % (heure creuse) à 4 % (heure de pointe) mieux
+  qu'OR-Tools ;
+- il faut en moyenne 5,7 livreurs au lieu de 6,3 en heure de pointe avec la
   planification par zones (journée de 8 h, 5 min par livraison).
 
-Le plus proche voisin, la logique « au feeling », fait jusqu'à 22 % moins bien que
+Le plus proche voisin, la logique « au feeling », fait jusqu'à 13,5 % moins bien que
 la planification par zones.
 
 Deux analyses complémentaires, détaillées dans [resultats/dakar/analyses.md](resultats/dakar/analyses.md) :
 - **Emplacement du dépôt.** À clients égaux, un dépôt à Hann plutôt qu'au Plateau
-  réduit le temps de trajet de 12 %. Au Plateau, le dépôt est au bout de la presqu'île,
+  réduit le temps de trajet d'environ 8 %. Au Plateau, le dépôt est au bout de la presqu'île,
   loin de la majorité des clients.
 - **Heures de pointe.** Planifier avec les temps de pointe plutôt qu'en ignorant le
-  trafic fait gagner environ 1 % en moto et 2 % en voiture. C'est peu, parce que le
-  modèle de trafic est encore simple (un facteur par type de route).
+  trafic fait gagner environ 1,4 % en moto et 2,8 % en voiture. C'est peu : l'ordre
+  des tournées change peu, ce sont surtout les heures de passage qui changent.
 
 Sorties produites : cartes interactives (`carte_*.html`), comparaisons en image
 (`comparaison_*.png`) et feuilles de route par livreur avec liens Google Maps
@@ -109,15 +112,15 @@ Moyennes sur 3 journées, 20 s de calcul :
 
 | Livraisons | Clients avec créneau | Par zones | **Optimisé (ruine-reconstruction)** | OR-Tools |
 |---:|---:|---|---|---|
-| 60 | 30 % | 1 344 min, 465 min d'attente, 5 livreurs | **760 min, 0 attente, 3-4 livreurs** | 765 min |
-| 60 | 70 % | 2 104 min, 952 min d'attente, 6-8 livreurs | **841 min, 0 attente, 3 livreurs** | 855 min |
-| 120 | 30 % | 2 527 min, 729 min d'attente, 7-9 livreurs | **1 423 min, 0 attente, 5-6 livreurs** | 1 460 min |
-| 120 | 70 % | 4 547 min, 2 186 min d'attente, 14-17 livreurs | **1 572 min, 0 attente, 4-6 livreurs** | 1 605 min |
+| 60 | 30 % | 1 614 min, 271 min d'attente, 4-5 livreurs | **1 113 min, 0 attente, 4-5 livreurs** | 1 121 min |
+| 60 | 70 % | 2 292 min, 612 min d'attente, 6 livreurs | **1 226 min, 0 attente, 3-4 livreurs** | 1 235 min |
+| 120 | 30 % | 3 441 min, 825 min d'attente, 8-12 livreurs | **2 099 min, 0 attente, 6-7 livreurs** | 2 180 min |
+| 120 | 70 % | 5 826 min, 2 459 min d'attente, 15-19 livreurs | **2 291 min, 0 attente, 6-7 livreurs** | 2 372 min |
 
 À lire avec prudence : la planification « par zones » gère les créneaux naïvement
 (au plus proche client dont le créneau est encore tenable). Un dispatcher
-expérimenté ferait mieux. Les gains de 40 à 65 % sont donc un plafond, pas une
-promesse. En revanche, le résultat qualitatif est robuste : **planifier en
+expérimenté ferait mieux. Les gains de 30 à 60 % sont donc un plafond, pas une
+promesse ; face au dispatcher soigneux, le gain mesuré est de 31 %. En revanche, le résultat qualitatif est robuste : **planifier en
 connaissant les créneaux supprime presque toute l'attente et réduit nettement le
 nombre de livreurs.**
 
@@ -133,32 +136,27 @@ Les feuilles de route indiquent l'heure de passage prévue chez chaque client
 
 Une fois les tournées calculées, il faut dire quel livreur fait quelle tournée. La
 règle simple, « chaque tournée au premier livreur libre », utilise le moins de
-livreurs possible mais charge toujours le premier. Sur la journée de démonstration
-(60 livraisons, 3 livreurs), un livreur passait 6 h 25 en tournée et un autre 1 h 20.
+livreurs possible mais charge toujours le premier.
 
 La répartition est maintenant un petit programme linéaire en nombres entiers
 (`src/livraison/equite.py`, résolu exactement par HiGHS) : avec le même nombre de
 livreurs et les mêmes tournées, minimiser la journée la plus chargée, sans jamais
 donner à un livreur deux tournées qui se chevauchent (rechargement compris), puis,
 à charge égale, raccourcir les amplitudes. Le temps de travail total ne change pas.
-Sur la journée de démonstration : **3 h 35, 3 h 56 et 4 h 10** au lieu de 6 h 25,
-3 h 56 et 1 h 20.
 
 Sur 24 journées variées (40 à 90 livraisons, 30 ou 60 % de créneaux,
 `scripts/experience_equite.py`) :
 
 | | Règle simple | **Répartition équilibrée** |
 |---|---:|---:|
-| Écart moyen entre le livreur le plus et le moins chargé | 121 min | **52 min** |
-| Journée la plus chargée | référence | **plus courte dans 17 cas sur 24** (−14 % en moyenne, jusqu'à −37 %), jamais plus longue |
+| Écart moyen entre le livreur le plus et le moins chargé | 186 min | **109 min** |
+| Journée la plus chargée | référence | **plus courte dans 17 cas sur 24** (−12 % en moyenne, jusqu'à −31 %), jamais plus longue |
 | Temps de travail total, nombre de livreurs | référence | identiques |
-| Temps de calcul | – | 0,15 s au plus |
+| Temps de calcul | – | 0,3 s au plus |
 
-Limites : quand les créneaux imposent des tournées à heure fixe, un écart peut
-rester (jusqu'à 2 h dans un cas) parce qu'aucun partage de ces tournées ne fait
-mieux. Le réduire demanderait de calculer les tournées et leur répartition
-ensemble. Dans 8 cas sur 24, l'amplitude la plus longue (premier départ, dernier
-retour) s'allonge un peu, de 3 min en moyenne. Le modèle est vérifié contre une
+Limites : quand les créneaux imposent des tournées à heure fixe, un écart important
+peut rester parce qu'aucun partage de ces tournées ne fait mieux. Le réduire
+demanderait de calculer les tournées et leur répartition ensemble. Le modèle est vérifié contre une
 énumération exhaustive de toutes les répartitions (`tests/test_equite.py`).
 
 ## Validation sur les instances de référence (CVRPLIB)
@@ -187,11 +185,23 @@ La PLNE (formulation MTZ résolue par SCIP) prouve l'optimum jusqu'à environ 15
 Au-delà, la borne inférieure de MTZ est trop faible : sur A-n32-k5, il reste un écart
 de 2,7 % après 60 s.
 
-## Hypothèses à valider
+## Temps de trajet : calibrage et limites
 
-Les vitesses par type de route et les facteurs d'embouteillage sont des hypothèses
-raisonnables, pas des mesures. Elles sont regroupées en tête de
-`src/livraison/reseau.py` pour être calibrées avec de vraies traces GPS de livreurs.
+Les temps de trajet en **voiture** sont calibrés sur les temps « habituels » de Google
+Maps pour 32 trajets dans l'agglomération (2 à 30 km), un mardi à 14 h (heure creuse)
+et à 18 h 30 (heure de pointe), soit 64 mesures (dossier `calibrage/`). Un facteur par
+type de route est ajusté par moindres carrés. En validation croisée (4 plis), l'erreur
+relative médiane est de **9 % en heure creuse et 15 % en heure de pointe** ; avant
+calibrage, le modèle était 37 % trop rapide hors pointe.
+
+Limites :
+- Google ne donne pas de temps pour les deux-roues à Dakar. Les temps à **moto**
+  restent une hypothèse : mêmes facteurs que la voiture hors pointe, et seulement
+  45 % du ralentissement supplémentaire en pointe, parce qu'une moto remonte les files.
+- Google donne une fourchette « habituelle », pas un trajet chronométré. La vraie
+  référence serait des traces GPS de livreurs.
+
+Tout est regroupé en tête de `src/livraison/reseau.py`.
 Le temps passé chez chaque client (5 min) et la journée de travail (8 h) se
 règlent dans `src/livraison/planning.py`.
 
@@ -230,7 +240,7 @@ tests/                 tests de justesse (dont comparaison à la force brute)
 
 ```bash
 pip install -e ".[dev]"
-pytest                                       # 100 tests, environ 1 min
+pytest                                       # 112 tests, environ 1 min
 python scripts/benchmark_cvrplib.py          # environ 4 min
 python scripts/experience_dakar.py           # environ 10 min
 python scripts/analyses_dakar.py             # environ 6 min
